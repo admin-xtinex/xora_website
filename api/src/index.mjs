@@ -204,7 +204,8 @@ app.http("testers-config", {
     return {
       status: 200,
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-      body: JSON.stringify({ enabled: cfg.enabled, googleClientId: cfg.enabled ? cfg.googleClientId : "", playUrl: cfg.playUrl, storeUrl: cfg.storeUrl }),
+      // `missing` lists setting names only (never values), so a half-done setup is easy to spot.
+      body: JSON.stringify({ enabled: cfg.enabled, googleClientId: cfg.enabled ? cfg.googleClientId : "", playUrl: cfg.playUrl, storeUrl: cfg.storeUrl, missing: cfg.missing }),
     };
   },
 });

@@ -6,6 +6,7 @@ export type TestersConfig = {
   playUrl: string;
   storeUrl: string;
   enabled: boolean;
+  missing: string[];
 };
 export function testersConfig(env?: Record<string, string | undefined>): TestersConfig;
 export function verifyGoogleCredential(credential: unknown, clientId: string, client?: unknown): Promise<{ email: string; name: string } | null>;

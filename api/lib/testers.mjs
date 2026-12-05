@@ -12,23 +12,36 @@
 //   TESTERS_ADMIN_SUBJECT      optional: Workspace admin to act as, when the service account uses domain-wide
 //                              delegation. Leave empty when the service account holds a Groups admin role itself.
 //   ANDROID_PACKAGE            optional, default com.xtinex.xora
+// Goti Striker's names work too: GOOGLE_CLIENT_ID, GOTI_TESTER_GROUP_EMAIL, GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL,
+// GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY, GOOGLE_WORKSPACE_ADMIN_EMAIL.
 import { JWT, OAuth2Client } from "google-auth-library";
 
 const MEMBER_SCOPE = "https://www.googleapis.com/auth/admin.directory.group.member";
 
 export function testersConfig(env = process.env) {
-  const pkg = (env.ANDROID_PACKAGE || "com.xtinex.xora").trim();
-  const googleClientId = (env.TESTERS_GOOGLE_CLIENT_ID || "").trim();
-  const groupEmail = (env.TESTERS_GROUP_EMAIL || "").trim();
-  const keyJson = (env.TESTERS_SA_KEY_JSON || "").trim();
+  const v = (...names) => names.map((n) => (env[n] || "").trim()).find(Boolean) || "";
+  const pkg = v("ANDROID_PACKAGE") || "com.xtinex.xora";
+  // Goti Striker's Static Web App names its settings differently; both sets are read, so its settings can be
+  // copied over unchanged (Azure portal → Environment variables → Advanced edit).
+  const googleClientId = v("TESTERS_GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_ID");
+  const groupEmail = v("TESTERS_GROUP_EMAIL", "GOTI_TESTER_GROUP_EMAIL");
+  let keyJson = v("TESTERS_SA_KEY_JSON");
+  const saEmail = v("GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL");
+  const saKey = v("GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY");
+  if (!keyJson && saEmail && saKey) keyJson = JSON.stringify({ client_email: saEmail, private_key: saKey.replace(/\\n/g, "\n") });
   return {
     googleClientId,
     groupEmail,
     keyJson,
-    adminSubject: (env.TESTERS_ADMIN_SUBJECT || "").trim(),
+    adminSubject: v("TESTERS_ADMIN_SUBJECT", "GOOGLE_WORKSPACE_ADMIN_EMAIL"),
     playUrl: `https://play.google.com/apps/testing/${pkg}`,
     storeUrl: `https://play.google.com/store/apps/details?id=${pkg}`,
     enabled: Boolean(googleClientId && groupEmail && keyJson),
+    missing: [
+      googleClientId ? null : "TESTERS_GOOGLE_CLIENT_ID (or GOOGLE_CLIENT_ID)",
+      groupEmail ? null : "TESTERS_GROUP_EMAIL (or GOTI_TESTER_GROUP_EMAIL)",
+      keyJson ? null : "TESTERS_SA_KEY_JSON (or GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL + GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY)",
+    ].filter(Boolean),
   };
 }
 

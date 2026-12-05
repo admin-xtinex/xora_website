@@ -1,11 +1,12 @@
 // XORA launch & welcome offer on the site: ₹1 for 3 days → first month at the launch price → approve the
 // regular monthly price in one tap. Server: api/src/launch.mjs. Shown only in payments mode, monthly billing.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { navigate } from "@/lib/router";
 import { showToast } from "@/components/ui/Toast";
 import { BILLING_MODE } from "./catalog";
 import { CheckoutCancelledError, openRazorpaySubscriptionCheckout } from "./razorpay";
+import { useEntitlements } from "./EntitlementProvider";
 
 export type LaunchTier = "starter" | "trader" | "pro";
 export type LaunchPlanInfo = { name: string; today: number; trialDays: number; firstMonth: number; thenMonthly: number; text: string };
@@ -61,6 +62,19 @@ export function useLaunchOffer() {
   const [pending, setPending] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   const on = BILLING_MODE === "payments";
+  const ent = useEntitlements();
+  const synced = useRef(false);
+
+  // The server records a paid launch subscription as the user's plan when it is missing (verify or webhook did not
+  // land); reload the plan once so this page shows it without a refresh.
+  useEffect(() => {
+    if (synced.current || !mine) return;
+    const paid = mine.find((r) => USED_STATUSES.has(r.status));
+    if (paid && ent.state.app?.subscriptionId !== paid.subscriptionId && ent.state.app?.subscriptionId !== paid.renewalSubscriptionId) {
+      synced.current = true;
+      ent.reload();
+    }
+  }, [mine, ent]);
 
   useEffect(() => {
     if (!on) return;

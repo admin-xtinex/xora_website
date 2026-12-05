@@ -250,7 +250,26 @@ app.http("launch-mine", {
       const user = await verifyRequestUser(request);
       if (!user) return json(401, { message: "Sign in to continue." });
       const db = getDb();
-      const snap = await db.collection(COLL).where("uid", "==", user.uid).get();
+      let snap = await db.collection(COLL).where("uid", "==", user.uid).get();
+      // Refresh records still marked "created" from Razorpay: the ₹1 may have been paid without our verify call
+      // or webhook landing (e.g. UPI Autopay approved in the bank app). At most 5 recent ones, per visit.
+      const stale = snap.docs
+        .map((d) => d.data())
+        .filter((r) => r.status === "created" && Date.now() - (r.createdAt || 0) < 14 * 24 * 3600 * 1000)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .slice(0, 5);
+      if (stale.length) {
+        const rz = client();
+        await Promise.all(stale.map(async (r) => {
+          try {
+            const sub = await rz.subscriptions.fetch(r.subscriptionId);
+            if (sub.status && sub.status !== r.status) {
+              await db.collection(COLL).doc(r.subscriptionId).update({ status: sub.status, chargeAt: (sub.charge_at || 0) * 1000 || null, updatedAt: Date.now() });
+            }
+          } catch { /* keep the stored status */ }
+        }));
+        snap = await db.collection(COLL).where("uid", "==", user.uid).get();
+      }
       // Self-heal: a paid launch / renewal that is not yet the user's plan (missed verify or webhook).
       try {
         const paid = snap.docs.map((d) => d.data()).filter((r) => USED.has(r.status)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];

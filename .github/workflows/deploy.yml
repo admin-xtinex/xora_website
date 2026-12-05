@@ -34,6 +34,7 @@ jobs:
           cache: npm
 
       - run: npm ci
+      - run: npm --prefix api ci
       - run: npm test
       # .env.production turns on the interactive course (/learn/futures-edge).
       - run: npm run build

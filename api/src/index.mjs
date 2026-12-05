@@ -3,6 +3,7 @@ import { getDb, verifyRequestUser } from "../lib/firebase.mjs";
 import { createRazorpayOrder, verifyCheckoutSignature, verifyWebhookSignature } from "../lib/razorpay.mjs";
 import { fulfillPaidOrder, normalizeState, runSubscriptionAction, validateCheckoutRequest } from "../lib/entitlements.mjs";
 import { joinTesters, testersConfig } from "../lib/testers.mjs";
+import "./launch.mjs"; // XORA launch offer endpoints (/api/launch/*)
 
 const json = (status, body) => ({
   status,

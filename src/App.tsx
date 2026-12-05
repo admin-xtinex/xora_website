@@ -11,7 +11,7 @@ import { HeroSection } from "./components/HeroSection";
 import { IntelligenceShowcaseSection } from "./components/IntelligenceShowcaseSection";
 import { ContactPage, LegalPage, NotFoundPage } from "./components/LegalPage";
 import { TestAppDialog } from "./components/TestAppDialog";
-import { TESTING } from "./lib/testing";
+import { TESTING_PATH } from "./lib/testing";
 import { ACCOUNT_DELETION, PRIVACY, REFUND, TERMS } from "./lib/legal";
 import { JourneySection } from "./components/JourneySection";
 import { StorySection } from "./components/StorySection";
@@ -49,7 +49,7 @@ const TITLES: Record<string, string> = {
   "404": "Page not found | XORA",
 };
 
-const SITE_PAGES = ["/", "/course", "/pricing", "/account/subscription", "/privacy", "/terms", "/account-deletion", "/refund", "/contact", ...(TESTING.enabled ? [TESTING.path] : [])];
+const SITE_PAGES = ["/", "/course", "/pricing", "/account/subscription", "/privacy", "/terms", "/account-deletion", "/refund", "/contact", TESTING_PATH];
 
 function HomePage() {
   return (

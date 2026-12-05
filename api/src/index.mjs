@@ -2,6 +2,7 @@ import { app } from "@azure/functions";
 import { getDb, verifyRequestUser } from "../lib/firebase.mjs";
 import { createRazorpayOrder, verifyCheckoutSignature, verifyWebhookSignature } from "../lib/razorpay.mjs";
 import { fulfillPaidOrder, normalizeState, runSubscriptionAction, validateCheckoutRequest } from "../lib/entitlements.mjs";
+import { joinTesters, testersConfig } from "../lib/testers.mjs";
 
 const json = (status, body) => ({
   status,
@@ -190,5 +191,33 @@ app.http("subscription-action", {
     } catch (err) {
       return json(500, { message: err instanceof Error ? err.message : "Could not update subscription." });
     }
+  },
+});
+
+// ── "Test the XORA app": Google Play closed testing (see api/lib/testers.mjs) ──
+app.http("testers-config", {
+  methods: ["GET"],
+  authLevel: "anonymous",
+  route: "testers/config",
+  handler: async () => {
+    const cfg = testersConfig();
+    return {
+      status: 200,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      body: JSON.stringify({ enabled: cfg.enabled, googleClientId: cfg.enabled ? cfg.googleClientId : "", playUrl: cfg.playUrl, storeUrl: cfg.storeUrl }),
+    };
+  },
+});
+
+app.http("testers-join", {
+  methods: ["POST"],
+  authLevel: "anonymous",
+  route: "testers/join",
+  handler: async (request, context) => {
+    const body = await request.json().catch(() => null);
+    const res = await joinTesters(body);
+    if (res.error) context.error("testers/join failed", res.error);
+    else if (res.status === 200) context.log(`testers/join ${res.body.alreadyMember ? "existing" : "added"}`);
+    return { status: res.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(res.body) };
   },
 });

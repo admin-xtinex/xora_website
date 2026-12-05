@@ -29,7 +29,8 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [section, setSection] = useState<string>("home");
   const [open, setOpen] = useState(false);
-  const active = onCourse ? "course" : onPricing ? "pricing" : section;
+  const onHome = path === "/";
+  const active = onCourse ? "course" : onPricing ? "pricing" : onHome ? section : "";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -40,7 +41,7 @@ export function Header() {
 
   // Scroll highlight on the home page: the last section whose top has passed 40% of the viewport.
   useEffect(() => {
-    if (onCourse || onPricing) return;
+    if (!onHome) return;
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -63,7 +64,7 @@ export function Header() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [onCourse, onPricing]);
+  }, [onHome]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";

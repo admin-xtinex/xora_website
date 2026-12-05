@@ -33,7 +33,7 @@ export function CourseHome() {
       <section className="fel-hero-panel">
         <p className="fel-kicker">XORA Futures Edge</p>
         <h1>Learn crypto futures from zero, one small step at a time</h1>
-        <p>{LESSON_IDS.length} short lessons in {PHASES.length} phases. Each lesson has a narrated video (where released), an animation, slides, written notes, a hands-on exercise and a quiz, all built from the same content. Every price is fictional, and nothing here can place a real order.</p>
+        <p>{LESSON_IDS.length} short lessons in {PHASES.length} phases{INTEL.length ? `, plus ${INTEL.length} video lessons about the XORA app in Phase 6` : ''}. Each lesson has a narrated video (where released), an animation, slides, written notes, a hands-on exercise and a quiz, all built from the same content. Every price is fictional, and nothing here can place a real order.</p>
         <p className="fel-small fel-muted">Education and simulated practice only. Not financial advice. Trading crypto futures can lose more than you expect; waiting or not trading is always allowed.</p>
         <div className="fel-row fel-wrap">
           <Link className="fel-btn fel-btn-primary" to={{ kind: 'lesson', id: recent?.lessonId ?? 'T01' }}>{recent ? `Continue ${recent.lessonId}` : 'Start with T01'}</Link>

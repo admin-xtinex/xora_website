@@ -124,7 +124,7 @@ export function useLaunchOffer() {
           "ok",
         );
         setTick((n) => n + 1);
-        navigate("/account/subscription");
+        navigate("/dashboard");
       } catch (e) {
         if (e instanceof CheckoutCancelledError) showToast(e.message, "info");
         else showToast(e instanceof Error ? e.message : "Could not start the launch offer.", "error");

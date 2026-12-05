@@ -49,7 +49,7 @@ describe("pricing page", () => {
     expect(screen.queryByRole("radio", { name: "Weekly" })).toBeNull();
   });
 
-  it("Buy Now activates the plan once, shows the preview message and opens My Subscription", async () => {
+  it("Buy Now activates the plan once, shows the preview message and opens the dashboard", async () => {
     mount(<PricingPage />);
     await waitFor(() => expect(probe().ready).toBe(true));
     const btn = within(screen.getByRole("article", { name: "XORA Trader" })).getByRole("button", { name: "Buy Now" });
@@ -63,7 +63,7 @@ describe("pricing page", () => {
     expect(records()).toHaveLength(1);
     expect(records()[0]).toMatchObject({ amountCollected: 0, isRealPurchase: false, activationSource: "paymentless_preview" });
     expect(await screen.findByText(PREVIEW_TOAST)).toBeTruthy();
-    expect(location.pathname).toBe("/account/subscription");
+    expect(location.pathname).toBe("/dashboard");
   });
 
   it("the bundle grants the course and Trader, and both survive a page refresh", async () => {

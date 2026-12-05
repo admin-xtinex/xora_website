@@ -1,0 +1,52 @@
+/* User dashboard (/dashboard). Builds on the My Subscription styles in billing/pricing.css. */
+.dash { padding-block: clamp(96px, 14vw, 130px) 80px; display: grid; gap: 22px; }
+.dash h1 { margin: 6px 0 0; font: 700 clamp(28px, 5vw, 42px)/1.1 "Outfit", "Manrope", system-ui, sans-serif; }
+.dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.dash-upgrade { width: auto; gap: 8px; min-height: 46px; padding: 0 20px; text-decoration: none; }
+
+.dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.dash-wide, .dash-feats { grid-column: 1 / -1; }
+.dash-wide:empty { display: none; }
+.dash .acc-card { min-width: 0; }
+.dash a.pr-buy { text-decoration: none; }
+.dash-note { font-size: 13px; line-height: 1.5; }
+.dash-note a { color: #8fdcff; }
+.dash-break { overflow-wrap: anywhere; }
+
+.dash-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.dash-steps li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.dash-steps li > svg { margin-top: 2px; color: var(--color-cyan); }
+.dash-steps div { display: grid; gap: 3px; min-width: 0; }
+.dash-steps b { color: #eef1f7; font-weight: 600; overflow-wrap: anywhere; }
+.dash-steps span { color: var(--color-muted); font-size: 14px; line-height: 1.45; }
+.dash-link { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; border: 0; background: none;
+  color: #8fdcff; font: 600 14px/1.4 "Manrope", system-ui, sans-serif; cursor: pointer; text-decoration: none; }
+.dash-link:hover { text-decoration: underline; }
+
+.dash-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dash-stats div { display: grid; gap: 6px; padding: 12px; border-radius: 14px; background: rgba(238, 241, 247, 0.04); border: 1px solid rgba(130, 160, 255, 0.12); }
+.dash-stats span { color: var(--color-faint); font-size: 12.5px; line-height: 1.35; }
+.dash-stats b { font: 700 22px/1 "Outfit", "Manrope", system-ui, sans-serif; color: #eef1f7; }
+
+.dash-feat-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 22px; }
+.dash-feat-list li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
+.dash-feat-list li > svg { margin-top: 2px; color: #6ee7b7; }
+.dash-feat-list li.is-locked > svg { color: var(--color-faint); }
+.dash-feat-list div { display: grid; gap: 3px; min-width: 0; }
+.dash-feat-list b { font-weight: 600; color: #eef1f7; font-size: 15px; }
+.dash-feat-list span { color: var(--color-muted); font-size: 14px; line-height: 1.45; }
+.dash-upsell { justify-self: start; margin-top: 2px; padding: 7px 12px; border-radius: 999px; background: rgba(168, 85, 247, 0.12); color: #d8c4ff;
+  font-size: 12.5px; line-height: 1.4; text-decoration: none; }
+.dash-upsell:hover { background: rgba(168, 85, 247, 0.2); }
+
+@media (max-width: 860px) {
+  .dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .dash-feat-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .dash-head { align-items: stretch; }
+  .dash-upgrade { width: 100%; }
+  .dash-stats { grid-template-columns: minmax(0, 1fr); }
+  .dash-stats div { grid-template-columns: 1fr auto; align-items: center; }
+  .dash .acc-actions .pr-buy { flex: 1 1 100%; }
+}

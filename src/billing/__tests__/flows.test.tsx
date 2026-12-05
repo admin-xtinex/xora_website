@@ -37,18 +37,16 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("pricing page", () => {
-  it("shows launch and regular prices and switches weekly / monthly without reloading", async () => {
+  it("shows launch and regular monthly prices; weekly billing is hidden while the launch offer runs", async () => {
     mount(<PricingPage />);
     await waitFor(() => expect(probe().ready).toBe(true));
     const trader = screen.getByRole("article", { name: "XORA Trader" });
-    expect(within(trader).getByText("₹799")).toBeTruthy();
+    expect(within(trader).getByText("₹3,999")).toBeTruthy();
     expect(within(trader).getByText("₹7,999")).toBeTruthy();
     expect(within(trader).getByText("Recommended")).toBeTruthy();
-    fireEvent.click(screen.getByRole("radio", { name: "Weekly" }));
-    expect(within(trader).getByText("₹239")).toBeTruthy();
-    expect(within(screen.getByRole("article", { name: "XORA Starter" })).getByText("₹59")).toBeTruthy();
-    expect(within(screen.getByRole("article", { name: "XORA Pro" })).getByText("₹479")).toBeTruthy();
-    expect(screen.getByRole("radio", { name: "Weekly" }).getAttribute("aria-checked")).toBe("true");
+    expect(within(screen.getByRole("article", { name: "XORA Starter" })).getByText("₹999")).toBeTruthy();
+    expect(within(screen.getByRole("article", { name: "XORA Pro" })).getByText("₹19,999")).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: "Weekly" })).toBeNull();
   });
 
   it("Buy Now activates the plan once, shows the preview message and opens My Subscription", async () => {

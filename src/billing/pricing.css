@@ -137,7 +137,8 @@
 @media (prefers-reduced-motion: reduce) { .pr-card.is-rec { transform: none; } .pr-buy, .pr-toggle button { transition: none; } }
 
 /* Launch & welcome offer: ₹1 for 3 days */
-.pr-launch-hero { border-color: rgba(0, 200, 255, 0.45); }
+.pr-launch-hero { flex-wrap: nowrap; }
+.pr-launch-hero div { flex: 1 1 auto; min-width: 0; }
 .pr-trial { display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: rgba(0, 200, 255, 0.07); border: 1px solid rgba(0, 200, 255, 0.28); }
 .pr-trial-tag { justify-self: start; padding: 3px 10px; border-radius: 999px; background: rgba(0, 200, 255, 0.16); color: var(--color-cyan); font: 600 12px/1.4 "Manrope", system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
 .pr-trial .pr-price { margin: 0; }

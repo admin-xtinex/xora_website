@@ -1,9 +1,9 @@
 // XORA launch offer on Razorpay Subscriptions (option C — Razorpay cannot combine ₹1 upfront with a
 // first-month offer, and UPI subscriptions cannot change plan, so the offer is two subscriptions):
-//   1. Launch subscription: ₹1 now (upfront add-on, the 3-day trial), then ONE cycle of the tier's
-//      launch-month plan (₹199 / ₹799 / ₹1,599) charged on day 3. total_count = 1.
+//   1. Launch subscription: ₹1 now (upfront add-on, the trial: 7 days Starter / Trader, 3 days Pro), then ONE
+//      cycle of the tier's launch-month plan (₹999 / ₹3,999 / ₹8,999) charged when the trial ends. total_count = 1.
 //   2. Renewal: before the launch month ends the customer approves the regular plan
-//      (₹1,999 / ₹7,999 / ₹15,999 a month) with one tap; it starts when the launch month ends.
+//      (₹2,999 / ₹7,999 / ₹19,999 a month) with one tap; it starts when the launch month ends.
 // Works for UPI Autopay and cards alike. Config: launch-config.json (Razorpay Test-mode plan IDs).
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -15,6 +15,9 @@ export const LAUNCH = JSON.parse(fs.readFileSync(path.join(__dirname, "launch-co
 
 export const TIERS = ["starter", "trader", "pro"];
 const DAY = 24 * 3600;
+
+/** Trial length for a plan (per plan, else the config default). */
+export const trialDaysOf = (plan, cfg = LAUNCH) => Number(plan?.trialDays ?? cfg.trialDays);
 
 /** Which tiers can be sold right now (no secrets). */
 export function launchAvailability(cfg = LAUNCH) {
@@ -37,7 +40,7 @@ export function resolveLaunchRequest({ tier, keyId = "", cfg = LAUNCH }) {
 
 /** Launch subscription: ₹1 upfront now, one launch-month cycle charged after the trial. */
 export function buildSubscriptionParams({ tier, uid, plan, cfg = LAUNCH, now = Date.now() }) {
-  const startAt = Math.floor(now / 1000) + Math.round(cfg.trialDays * DAY);
+  const startAt = Math.floor(now / 1000) + Math.round(trialDaysOf(plan, cfg) * DAY);
   return {
     plan_id: plan.launchPlanId,
     total_count: cfg.totalCount,
@@ -45,7 +48,7 @@ export function buildSubscriptionParams({ tier, uid, plan, cfg = LAUNCH, now = D
     customer_notify: 1,
     start_at: startAt,
     addons: [{ item: { name: cfg.upfront.name, amount: cfg.upfront.amountPaise, currency: "INR" } }],
-    notes: { uid, tier, kind: "launch", offer: "launch-1rs-3d", launchINR: String(plan.launchINR), regularINR: String(plan.regularINR) },
+    notes: { uid, tier, kind: "launch", offer: `launch-1rs-${trialDaysOf(plan, cfg)}d`, launchINR: String(plan.launchINR), regularINR: String(plan.regularINR) },
   };
 }
 
@@ -89,9 +92,9 @@ export function launchSchedule(plan, cfg = LAUNCH) {
   const r = (n) => `₹${n.toLocaleString("en-IN")}`;
   return {
     today: cfg.upfront.amountPaise / 100,
-    trialDays: cfg.trialDays,
+    trialDays: trialDaysOf(plan, cfg),
     firstMonth: plan.launchINR,
     thenMonthly: plan.regularINR,
-    text: `${r(cfg.upfront.amountPaise / 100)} today for ${cfg.trialDays} days, then ${r(plan.launchINR)} for your first month. To continue after that, approve ${r(plan.regularINR)}/month in one tap. Cancel anytime.`,
+    text: `${r(cfg.upfront.amountPaise / 100)} today for ${trialDaysOf(plan, cfg)} days, then ${r(plan.launchINR)} for your first month. To continue after that, approve ${r(plan.regularINR)}/month in one tap. Cancel anytime.`,
   };
 }

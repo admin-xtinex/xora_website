@@ -15,9 +15,9 @@ const CONFIG = {
   mode: "test",
   available: { starter: true, trader: true, pro: true },
   plans: {
-    starter: { name: "XORA Starter", today: 1, trialDays: 3, firstMonth: 199, thenMonthly: 1999, text: "" },
-    trader: { name: "XORA Trader", today: 1, trialDays: 3, firstMonth: 799, thenMonthly: 7999, text: "" },
-    pro: { name: "XORA Pro", today: 1, trialDays: 3, firstMonth: 1599, thenMonthly: 15999, text: "" },
+    starter: { name: "XORA Starter", today: 1, trialDays: 7, firstMonth: 999, thenMonthly: 2999, text: "" },
+    trader: { name: "XORA Trader", today: 1, trialDays: 7, firstMonth: 3999, thenMonthly: 7999, text: "" },
+    pro: { name: "XORA Pro", today: 1, trialDays: 3, firstMonth: 8999, thenMonthly: 19999, text: "" },
   },
 };
 
@@ -45,13 +45,15 @@ describe("launch offer on the pricing page", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows ₹1 for 3 days and the full schedule on every monthly plan", async () => {
+  it("shows ₹1 for 7 days (Starter, Trader) or 3 days (Pro) and the full schedule on every plan", async () => {
     renderPricing();
     const buttons = await screen.findAllByRole("button", { name: "Start for ₹1" });
     expect(buttons).toHaveLength(3);
-    expect(screen.getByText(/Try any XORA plan for ₹1 for 3 days/)).toBeTruthy();
-    for (const [name, first, regular] of [["XORA Starter", "₹199", "₹1,999"], ["XORA Trader", "₹799", "₹7,999"], ["XORA Pro", "₹1,599", "₹15,999"]]) {
+    expect(screen.getByText(/7 days on Starter and Trader, 3 days on Pro/)).toBeTruthy();
+    for (const [name, days, first, regular] of [["XORA Starter", "7", "₹999", "₹2,999"], ["XORA Trader", "7", "₹3,999", "₹7,999"], ["XORA Pro", "3", "₹8,999", "₹19,999"]]) {
       const card = screen.getByRole("heading", { name }).closest("article") as HTMLElement;
+      expect(within(card).getByText(`for ${days} days`)).toBeTruthy();
+      expect(within(card).getByText(new RegExp(`Day ${days}`))).toBeTruthy();
       expect(within(card).getByText(/for your first month/).textContent).toContain(first);
       expect(within(card).getByText(/only after you approve it in one tap/).textContent).toContain(regular);
     }

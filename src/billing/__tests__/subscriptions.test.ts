@@ -56,7 +56,7 @@ describe("upgrade, downgrade, cancel, renew", () => {
     expect(s.app).toMatchObject({ planId: "pro", activatedAt: T0 + 5 * DAY, expiresAt: T0 + 35 * DAY });
     expect(records.map((r) => r.status)).toEqual(["superseded", "active_preview"]);
     // Second period of an app plan: regular price.
-    expect(records[1].displayedOfferPriceINR).toBe(15999);
+    expect(records[1].displayedOfferPriceINR).toBe(19999);
   });
   it("treats weekly to monthly as an upgrade and monthly to weekly as a scheduled change", () => {
     const up = runAll([(s) => activate(s, { productId: "trader", billingPeriod: "weekly" }, ctx()), (s) => activate(s, { productId: "trader", billingPeriod: "monthly" }, ctx(T0 + DAY))]);
@@ -160,7 +160,7 @@ describe("analytics", () => {
     expect(a.courseActivations).toBe(1);
     expect(a.courseOwners).toBe(2);
     expect(a.actualRevenueINR).toBe(0);
-    expect(a.potentialValueINR).toBe(199 + 799 + 1599 + 999 + 1499);
+    expect(a.potentialValueINR).toBe(999 + 3999 + 8999 + 999 + 1499);
     expect(a.nonPreviewRecords).toBe(0);
     expect(subscriptionAnalytics(subs, ents, T0 + 31 * DAY).expiredPlans).toBe(4);
   });

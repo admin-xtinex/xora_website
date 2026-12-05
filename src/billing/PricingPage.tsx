@@ -9,6 +9,9 @@ import { bundleQuote, campaignActive, campaignRemainingMs, courseQuote, getPlan,
 import type { ActivationRequest, BillingPeriod, FeatureRow, Quote } from "./types";
 import "./pricing.css";
 
+/** Weekly billing is hidden while the monthly launch offer runs (owner, 5 Dec 2026). */
+const SHOW_WEEKLY = false;
+
 const STATUS_NOTE: Record<FeatureRow["status"], string> = {
   available: "",
   app_rollout: "Rolling out in the XORA app",
@@ -71,7 +74,7 @@ export function PricingPage() {
         <p className="pr-kicker">XORA Pricing</p>
         <h1>Power Your Trading with XORA</h1>
         <p className="pr-sub">AI Trading Intelligence. Automated Execution. One Platform.</p>
-        {offer ? (
+        {offer && !(launch.config && !launch.used) ? (
           <div className="pr-offer" role="note">
             <Sparkles size={18} aria-hidden />
             <div>
@@ -86,7 +89,7 @@ export function PricingPage() {
             <Sparkles size={18} aria-hidden />
             <div>
               <b>LAUNCH &amp; WELCOME OFFER</b>
-              <span>Try any XORA plan for ₹1 for 3 days, then your first month at the launch price. Monthly billing.</span>
+              <span>Start any XORA plan for ₹1: 7 days on Starter and Trader, 3 days on Pro. Then your first month at the launch price.</span>
             </div>
           </div>
         ) : null}
@@ -105,13 +108,13 @@ export function PricingPage() {
       <section className="container pr-plans-wrap" aria-labelledby="pr-plans">
         <div className="pr-plans-head">
           <h2 id="pr-plans">XORA app plans</h2>
-          <div className="pr-toggle" role="radiogroup" aria-label="Billing period">
+          {SHOW_WEEKLY ? (<div className="pr-toggle" role="radiogroup" aria-label="Billing period">
             {(["weekly", "monthly"] as BillingPeriod[]).map((p) => (
               <button key={p} type="button" role="radio" aria-checked={period === p} className={period === p ? "is-on" : ""} onClick={() => setPeriod(p)}>
                 {p === "weekly" ? "Weekly" : "Monthly"}
               </button>
             ))}
-          </div>
+          </div>) : null}
         </div>
         <div className="pr-plans">
           {[...APP_PLANS].filter((p) => p.enabled).sort((a, b) => a.displayOrder - b.displayOrder).map((plan) => {

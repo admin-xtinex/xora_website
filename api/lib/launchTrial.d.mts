@@ -1,4 +1,4 @@
-export type LaunchPlan = { name: string; launchPlanId: string; regularPlanId: string; launchINR: number; regularINR: number };
+export type LaunchPlan = { name: string; trialDays?: number; launchPlanId: string; regularPlanId: string; launchINR: number; regularINR: number };
 export type LaunchConfig = {
   mode: "test" | "live";
   enabled: boolean;
@@ -10,6 +10,7 @@ export type LaunchConfig = {
 };
 export const LAUNCH: LaunchConfig;
 export const TIERS: string[];
+export function trialDaysOf(plan: LaunchPlan, cfg?: LaunchConfig): number;
 export function launchAvailability(cfg?: LaunchConfig): Record<string, boolean>;
 export function resolveLaunchRequest(opts: { tier: unknown; keyId?: string; cfg?: LaunchConfig }):
   | { ok: false; status: number; message: string }

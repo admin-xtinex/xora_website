@@ -8,7 +8,7 @@ vi.mock("../catalog", async (orig) => ({ ...(await orig<typeof import("../catalo
 import { AuthProvider } from "@/auth/AuthProvider";
 import { EntitlementProvider } from "../EntitlementProvider";
 import { PricingPage } from "../PricingPage";
-import { launchUsed, type LaunchRecord } from "../launch";
+import { fmtDate, launchDates, launchUsed, type LaunchRecord } from "../launch";
 
 const CONFIG = {
   enabled: true,
@@ -53,9 +53,11 @@ describe("launch offer on the pricing page", () => {
     for (const [name, days, first, regular] of [["XORA Starter", "7", "₹999", "₹2,999"], ["XORA Trader", "7", "₹3,999", "₹7,999"], ["XORA Pro", "3", "₹8,999", "₹19,999"]]) {
       const card = screen.getByRole("heading", { name }).closest("article") as HTMLElement;
       expect(within(card).getByText(`for ${days} days`)).toBeTruthy();
-      expect(within(card).getByText(new RegExp(`Day ${days}`))).toBeTruthy();
+      const d = launchDates(Number(days));
+      expect(within(card).getByText(`From ${fmtDate(d.firstMonthOn)}`)).toBeTruthy();
+      expect(within(card).getByText(`From ${fmtDate(d.regularFrom)}`)).toBeTruthy();
       expect(within(card).getByText(/for your first month/).textContent).toContain(first);
-      expect(within(card).getByText(/only after you approve it in one tap/).textContent).toContain(regular);
+      expect(within(card).getByText(/once you confirm/).textContent).toContain(regular);
     }
   });
 
@@ -64,6 +66,16 @@ describe("launch offer on the pricing page", () => {
     renderPricing();
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Buy Now" }).length).toBeGreaterThanOrEqual(3));
     expect(screen.queryByRole("button", { name: "Start for ₹1" })).toBeNull();
+  });
+});
+
+describe("launchDates", () => {
+  it("gives real calendar dates: 5 Dec → 8 Dec / 8 Jan (3 days) and 12 Dec / 12 Jan (7 days)", () => {
+    const now = new Date(2026, 11, 5, 10, 0).getTime();
+    expect(fmtDate(launchDates(3, now).firstMonthOn)).toBe(fmtDate(new Date(2026, 11, 8, 10, 0).getTime()));
+    expect(fmtDate(launchDates(3, now).regularFrom)).toBe(fmtDate(new Date(2027, 0, 8, 10, 0).getTime()));
+    expect(fmtDate(launchDates(7, now).firstMonthOn)).toBe(fmtDate(new Date(2026, 11, 12, 10, 0).getTime()));
+    expect(fmtDate(launchDates(7, now).regularFrom)).toBe(fmtDate(new Date(2027, 0, 12, 10, 0).getTime()));
   });
 });
 

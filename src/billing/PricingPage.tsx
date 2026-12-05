@@ -3,7 +3,7 @@ import { Check, Clock, GraduationCap, Info, Minus, Package, ShieldAlert, Sparkle
 import { linkClick } from "@/lib/router";
 import { APP_PLANS, BILLING_MODE, BUNDLE_PRODUCT, COURSE_FEATURES, COURSE_PRODUCT, FOUNDERS_CAMPAIGN, PLAN_FEATURES, PLAN_ORDER } from "./catalog";
 import { useEntitlements } from "./EntitlementProvider";
-import { isLaunchTier, useLaunchOffer } from "./launch";
+import { fmtDate, isLaunchTier, launchDates, useLaunchOffer } from "./launch";
 import { activePlan, hasCourse } from "./subscriptions";
 import { bundleQuote, campaignActive, campaignRemainingMs, courseQuote, getPlan, inr, periodLabel, planQuote } from "./pricing";
 import type { ActivationRequest, BillingPeriod, FeatureRow, Quote } from "./types";
@@ -135,9 +135,9 @@ export function PricingPage() {
                       <span>for {lp.trialDays} days</span>
                     </div>
                     <ol className="pr-steps">
-                      <li><b>Today</b> ₹{lp.today} · {lp.trialDays}-day trial</li>
-                      <li><b>Day {lp.trialDays}</b> {inr(lp.firstMonth)} for your first month <s>{inr(lp.thenMonthly)}</s></li>
-                      <li><b>Then</b> {inr(lp.thenMonthly)} / month, only after you approve it in one tap</li>
+                      <li><b>Today</b> <span>₹{lp.today} for {lp.trialDays} days</span></li>
+                      <li><b>From {fmtDate(launchDates(lp.trialDays, now).firstMonthOn)}</b> <span>{inr(lp.firstMonth)} for your first month <s>{inr(lp.thenMonthly)}</s></span></li>
+                      <li><b>From {fmtDate(launchDates(lp.trialDays, now).regularFrom)}</b> <span>{inr(lp.thenMonthly)} / month, once you confirm</span></li>
                     </ol>
                   </div>
                 ) : (

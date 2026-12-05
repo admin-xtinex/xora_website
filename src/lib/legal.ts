@@ -31,6 +31,7 @@ export const PRIVACY: LegalDoc = {
         "Your course activity: which lessons and checkpoints you open, how far you get into each lesson video (start, 25%, 50%, 75%, finished), which lessons you complete, and your best quiz scores and number of attempts.",
         "Subscriptions, orders, and payment records: the plan or course selected, billing period, activation dates, order reference, and payment status. Online payments are processed securely by third-party payment gateways such as Razorpay; we never see or store full card numbers, CVV, UPI PINs, or net-banking passwords on XTINEX servers.",
         "Closed testing: if you join the XORA Android test, you join the XORA testers Google Group with a Google account of your choice. Google Groups shows us that account's email address and name, and Google Play uses the membership to let that account install the test version.",
+        "The XORA Android app: your name, email address and password when you request access and sign in; your trades, positions, profit and loss, trading settings and alerts; the push-notification token of your phone; and crash reports (never passwords, API keys or request contents). If you choose to connect Binance, your Binance API key and secret are sent to our server over HTTPS and stored there encrypted, and the app does not keep them on your phone.",
         "Your browser: course progress and interface settings are kept in your browser's local storage so the site remembers where you were.",
       ],
     },
@@ -54,13 +55,13 @@ export const PRIVACY: LegalDoc = {
     {
       heading: "Who processes your data",
       paragraphs: [
-        "Only authorised XTINEX administrators can access learner and order records. Trusted infrastructure providers process data on our behalf solely to operate the service: Google Firebase (authentication and database), Google Groups and Google Play (closed testing), Microsoft Azure (website hosting), and Razorpay (payment processing). Each provider processes data under its own security and privacy terms.",
+        "Only authorised XTINEX administrators can access learner and order records. Trusted infrastructure providers process data on our behalf solely to operate the service: Google Firebase (authentication and database), Google Groups and Google Play (closed testing), Microsoft Azure (website hosting), Razorpay (payment processing), and Binance (only when you connect your Binance account in the XORA app, so it can place the orders you ask for). Each provider processes data under its own security and privacy terms.",
       ],
     },
     {
       heading: "Data retention and account deletion",
       paragraphs: [
-        `We keep your account and activity while your account exists, and retain billing records as required by applicable Indian tax and accounting laws. To delete your account and its records, or to leave the closed test, email ${MERCHANT.email} from your account address. You can clear browser-local progress at any time from the course page or your browser settings.`,
+        `We keep your account and activity while your account exists, and retain billing records as required by applicable Indian tax and accounting laws. You can delete your XORA app account in the app (Settings → Delete account) or by emailing ${MERCHANT.email} from your account address; see ${MERCHANT.website}/account-deletion. To delete your website account and its records, or to leave the closed test, email ${MERCHANT.email} from your account address. You can clear browser-local progress at any time from the course page or your browser settings.`,
       ],
     },
     {
@@ -71,6 +72,49 @@ export const PRIVACY: LegalDoc = {
       heading: "Grievance officer & contact",
       paragraphs: [
         `For privacy questions or data requests, contact ${MERCHANT.legalName}, ${MERCHANT.address}, at ${CONTACT_LINE}. If this policy changes, the date at the top changes too.`,
+      ],
+    },
+  ],
+};
+
+export const ACCOUNT_DELETION: LegalDoc = {
+  title: "Delete your XORA account",
+  updated: "5 December 2026",
+  intro: `This page explains how to delete your account in the XORA app by ${MERCHANT.brand} (${MERCHANT.legalName}) and the data linked to it. You can do this at any time.`,
+  sections: [
+    {
+      heading: "Delete in the app",
+      items: [
+        "Open the XORA app and sign in.",
+        "Go to Settings.",
+        "Tap Delete account (below Log Out).",
+        "Enter your password and tap Delete my account. Your account is deleted straight away and you are signed out.",
+      ],
+    },
+    {
+      heading: "Delete without the app",
+      paragraphs: [
+        `Email ${MERCHANT.email} from the email address of your XORA account with the subject "Delete my XORA account". We confirm by email and delete the account and its data within 30 days.`,
+      ],
+    },
+    {
+      heading: "What is deleted",
+      items: [
+        "Your XORA account: name, email address and password",
+        "Your connected Binance API key and secret",
+        "Your trade history, positions, performance data, trading settings and alerts",
+        "The push-notification tokens of your phones",
+        "Crash reports linked to your account",
+      ],
+      paragraphs: [
+        "Deleting your XORA account does not close your Binance account or any position on it. Close open positions on Binance before you delete your account: XORA stops managing them once the account is deleted.",
+      ],
+    },
+    {
+      heading: "What is kept",
+      paragraphs: [
+        "Billing records for paid plans are kept for as long as Indian tax and accounting laws require, and then deleted. Nothing else linked to you is kept. Backups that still contain your data are overwritten within 30 days.",
+        `Questions: ${CONTACT_LINE}.`,
       ],
     },
   ],

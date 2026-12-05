@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Footer } from "../Footer";
 import { ContactPage, LegalPage } from "../LegalPage";
-import { MERCHANT, PRIVACY, REFUND, TERMS } from "@/lib/legal";
+import { ACCOUNT_DELETION, MERCHANT, PRIVACY, REFUND, TERMS } from "@/lib/legal";
 
 afterEach(cleanup);
 
@@ -41,5 +41,12 @@ describe("legal and contact pages", () => {
     expect(screen.getByRole("link", { name: "Contact Us" }).getAttribute("href")).toBe("/contact");
     expect(screen.getByRole("link", { name: "Refund & Cancellation Policy" }).getAttribute("href")).toBe("/refund");
     expect(screen.getByRole("link", { name: MERCHANT.phone }).getAttribute("href")).toBe(MERCHANT.phoneHref);
+  });
+  it("renders the XORA account deletion page Google Play links to", () => {
+    render(<LegalPage doc={ACCOUNT_DELETION} />);
+    expect(screen.getByRole("heading", { name: "Delete your XORA account" })).toBeTruthy();
+    expect(screen.getByText(/Tap Delete account/)).toBeTruthy();
+    expect(screen.getByText(/Binance API key and secret/)).toBeTruthy();
+    expect(screen.getAllByText(new RegExp(MERCHANT.email)).length).toBeGreaterThan(0);
   });
 });

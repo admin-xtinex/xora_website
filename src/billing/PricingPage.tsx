@@ -132,7 +132,7 @@ export function PricingPage() {
           })}
         </div>
         <p className="pr-fine">
-          Auto-trading is part of every paid plan and turns on only when the XORA app supports and authorises it. Activating a plan never starts a live trade.
+          Starter runs in demo only; Trader sends signals you confirm yourself; only Pro trades automatically through the Binance API, and only once the XORA app supports and authorises it. Activating a plan never starts a live trade.
         </p>
       </section>
 
@@ -170,7 +170,7 @@ export function PricingPage() {
             <ul className="pr-feats">
               <li><Check size={16} aria-hidden /><span>Complete XORA Futures Edge course</span></li>
               <li><Check size={16} aria-hidden /><span>One month of XORA Trader</span></li>
-              <li><Check size={16} aria-hidden /><span>Auto-trading eligibility with Trader <small>Rolling out in the XORA app</small></span></li>
+              <li><Check size={16} aria-hidden /><span>Trader: AI trade signals with 1-click manual confirmation <small>Rolling out in the XORA app</small></span></li>
               <li><Check size={16} aria-hidden /><span>Guided demo trading and learning features</span></li>
             </ul>
           </div>
@@ -245,7 +245,7 @@ export function PricingPage() {
 
 const FAQ: [string, string][] = [
   ["How long does a plan last?", "Weekly plans give 7 days of access and monthly plans 30 days, starting when you activate. Nothing renews by itself: when a period ends you can renew it from My Subscription."],
-  ["Which plans include auto-trading?", "All three: Starter, Trader and Pro. Auto-trading through your Binance API turns on only when the XORA app supports and authorises it, and you stay in control. Activating a plan here never starts a trade. Plans differ in usage allowances, concurrent trades, monitoring capacity and support, not in safety features."],
+  ["Which plans include auto-trading?", "Only Pro. Starter is a standalone app with simulated, guided demo trading and no Binance connection. Trader syncs with Binance read-only and sends AI trade signals that you confirm yourself with one click; it never places orders on its own. Pro runs full Binance API auto-trading with automated stop-loss, take-profit, trailing exit and an emergency kill-switch. Live trading turns on only when the XORA app supports and authorises it, and activating a plan here never starts a trade."],
   ["What is Preview Mode?", "XORA is in its launch preview. Buy Now activates the plan, course or bundle immediately without any payment: no card, UPI or bank details are asked for and nothing is charged. Your activation is recorded as a preview, not as a purchase."],
   ["How long can I use the course?", "The complete Futures Edge course stays unlocked on your account during the preview, with no automatic expiry. The free introduction (welcome video and the first two lessons) is open to every signed-in learner. Your progress is kept whatever plan you choose."],
   ["Can I upgrade or downgrade?", "Yes. An upgrade (a higher plan, or weekly to monthly) starts straight away with a fresh period. A downgrade (a lower plan, or monthly to weekly) is scheduled for the end of your current period, so you keep what you have until then. Cancelling stops the next period; you keep access until the current one ends."],

@@ -25,16 +25,20 @@ Real billing can replace the activation step later without rewriting the UI (see
 
 | Product | Weekly regular / launch | Monthly regular / launch |
 |---|---|---|
-| XORA Starter | ₹449 / ₹299 | ₹1,499 / ₹999 |
-| XORA Trader (Recommended) | ₹849 / ₹599 | ₹2,999 / ₹1,999 |
-| XORA Pro | ₹1,299 / ₹899 | ₹4,499 / ₹2,999 |
+| XORA Starter | ₹599 / ₹59 | ₹1,999 / ₹199 |
+| XORA Trader (Recommended) | ₹2,399 / ₹239 | ₹7,999 / ₹799 |
+| XORA Pro | ₹4,799 / ₹479 | ₹15,999 / ₹1,599 |
 | Complete Futures Edge course | one-time ₹1,999 / ₹999 | |
-| Complete Starter Pack (course + 1 month Trader) | one-time ₹4,998 / ₹2,499 | |
+| Complete Starter Pack (course + 1 month Trader) | one-time ₹9,998 / ₹1,499 | |
 | Free Introduction (V00, T01, T02, glossary) | ₹0 | |
 
-All paid plans include auto-trading **eligibility** (turns on only when the XORA app supports and authorises it).
-Tiers differ by allowances, proposed concurrent trades (2 / 5 / 10, not enforced by the engine yet), monitoring
-and support. Safety features are in every tier. Plans are not tied to the app's strategy modes.
+Founders launch prices are 90% off the first period of every app plan (owner, 5 Dec 2026).
+
+Tiers (owner, 5 Dec 2026): **Starter** is a standalone app with simulated / guided demo trading and no Binance
+connection; **Trader** syncs with Binance read-only and sends AI trade signals confirmed manually with one click
+(no auto-execution, up to 5 active alerts); **Pro** is the only tier with full Binance API auto-trading (24/7
+automated execution, up to 10 concurrent auto-trades, automated SL/TP, trailing exit and kill-switch). Limits are
+proposed and not enforced by the engine yet; live features turn on only when the XORA app supports them.
 
 ## Founders Launch Offer (`FOUNDERS_CAMPAIGN`)
 

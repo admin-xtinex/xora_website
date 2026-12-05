@@ -100,7 +100,7 @@ export function AccountPage() {
                 <div><dt>Regular price</dt><dd>{inr(app.regularPriceINR)} / {periodLabel(app.billingPeriod)}</dd></div>
                 <div><dt>Offer price shown</dt><dd>{inr(app.displayedOfferPriceINR)}{app.viaBundle ? " (in Starter Pack)" : ""}</dd></div>
                 <div><dt>Amount paid</dt><dd>{inr(0)} · Preview</dd></div>
-                <div><dt>Concurrent trades (proposed)</dt><dd>Up to {plan!.concurrentTrades}</dd></div>
+                <div><dt>Concurrent auto-trades (proposed)</dt><dd>{String(PLAN_FEATURES.find((f) => f.id === "concurrent")?.values[app.planId] ?? "")}</dd></div>
               </dl>
               {app.scheduledChange ? (
                 <p className="acc-msg">

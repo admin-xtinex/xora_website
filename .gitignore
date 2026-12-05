@@ -5,3 +5,7 @@ dist
 .env*
 # Non-secret build settings, kept in git
 !.env.production
+api/node_modules
+api/local.settings.json
+firebase-service-account.json
+*-firebase-adminsdk-*.json

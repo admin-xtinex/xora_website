@@ -77,6 +77,7 @@ export const signInWithGoogle = () => signInWithPopup(auth, new GoogleAuthProvid
 export const signOutUser = () => signOut(auth);
 export const resetPassword = (email: string) => sendPasswordResetEmail(auth, email);
 export const resendVerification = () => (auth.currentUser ? sendEmailVerification(auth.currentUser) : Promise.resolve());
+export const getIdToken = () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null));
 
 // The first time we see an account it is a sign-up; after that one sign-in per browser session.
 // One visit at a time per account (sign-up and the auth listener both ask for it).

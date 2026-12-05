@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Clock, GraduationCap, Info, Minus, Package, ShieldAlert, Sparkles } from "lucide-react";
 import { linkClick } from "@/lib/router";
-import { APP_PLANS, BUNDLE_PRODUCT, COURSE_FEATURES, COURSE_PRODUCT, FOUNDERS_CAMPAIGN, PLAN_FEATURES, PLAN_ORDER } from "./catalog";
+import { APP_PLANS, BILLING_MODE, BUNDLE_PRODUCT, COURSE_FEATURES, COURSE_PRODUCT, FOUNDERS_CAMPAIGN, PLAN_FEATURES, PLAN_ORDER } from "./catalog";
 import { useEntitlements } from "./EntitlementProvider";
 import { activePlan, hasCourse } from "./subscriptions";
 import { bundleQuote, campaignActive, campaignRemainingMs, courseQuote, getPlan, inr, periodLabel, planQuote } from "./pricing";
@@ -55,7 +55,7 @@ export function PricingPage() {
   };
   const cta = (key: string, req: ActivationRequest, label = "Buy Now") => (
     <button type="button" className="pr-buy" disabled={!!pending || busy} aria-busy={pending === key} onClick={() => go(key, req)}>
-      {pending === key ? "Activating…" : label}
+      {pending === key ? (BILLING_MODE === "payments" ? "Opening checkout…" : "Activating…") : label}
     </button>
   );
   const launchUsed = state.launchUsed;
@@ -79,13 +79,15 @@ export function PricingPage() {
             {remaining != null ? <Countdown ms={remaining} /> : null}
           </div>
         ) : null}
-        <p className="pr-preview" role="note">
-          <Info size={16} aria-hidden />
-          <span>
-            <b>Preview Mode:</b> Buy Now activates your plan instantly. No payment is taken and no card or UPI details are asked for.
-            {mode === "local" ? " (Local preview on this browser only: sign-in is not configured here.)" : ""}
-          </span>
-        </p>
+        {BILLING_MODE === "paymentless_preview" ? (
+          <p className="pr-preview" role="note">
+            <Info size={16} aria-hidden />
+            <span>
+              <b>Preview Mode:</b> Buy Now activates your plan instantly. No payment is taken and no card or UPI details are asked for.
+              {mode === "local" ? " (Local preview on this browser only: sign-in is not configured here.)" : ""}
+            </span>
+          </p>
+        ) : null}
       </section>
 
       {/* B. Billing toggle + C. Plans */}
@@ -220,7 +222,7 @@ export function PricingPage() {
       {/* G. FAQ */}
       <section className="container pr-faq" aria-labelledby="pr-faq">
         <h2 id="pr-faq">Questions</h2>
-        {FAQ.map(([q, a]) => (
+        {FAQ.filter(([q]) => BILLING_MODE === "paymentless_preview" || q !== "What is Preview Mode?").map(([q, a]) => (
           <details key={q}>
             <summary>{q}</summary>
             <p>{a}</p>

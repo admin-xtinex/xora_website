@@ -16,4 +16,8 @@ interface ImportMetaEnv {
   readonly VITE_TESTERS_GROUP_URL?: string;
   /** Android package name on Google Play (default com.xtinex.xora). */
   readonly VITE_ANDROID_PACKAGE?: string;
+  /** "payments" enables Razorpay checkout; anything else runs in Paymentless Preview Mode. */
+  readonly VITE_BILLING_MODE?: string;
+  /** Public Razorpay Key ID (e.g. rzp_test_... or rzp_live_...). Never put KEY_SECRET in VITE_* vars. */
+  readonly VITE_RAZORPAY_KEY_ID?: string;
 }

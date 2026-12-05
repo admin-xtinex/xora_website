@@ -4,6 +4,7 @@ import { navigate } from "@/lib/router";
 import { showToast } from "@/components/ui/Toast";
 import { BILLING_MODE } from "./catalog";
 import { localStore } from "./localStore";
+import { CheckoutCancelledError, openRazorpayCheckout } from "./razorpay";
 import { newId, type EntitlementStore } from "./store";
 import { activate, type Change, type Ctx } from "./subscriptions";
 import { EMPTY_STATE, type ActivationRequest, type EntitlementState } from "./types";
@@ -23,7 +24,9 @@ type Value = {
   busy: boolean;
   /** Run an account action (activate, cancel, renew …) once; extra clicks while it runs are ignored. */
   run: (fn: (s: EntitlementState, ctx: Ctx) => Change) => Promise<Change | null>;
-  /** Buy Now: sign-in if needed, then activate and open My Subscription (or `after`). */
+  /** Server-side subscription action (cancel, keep_current, schedule_downgrade) in payments mode. */
+  paidAction: (action: "cancel" | "keep_current" | "schedule_downgrade", req?: ActivationRequest) => Promise<boolean>;
+  /** Buy Now: sign-in if needed, then activate (or open Razorpay Checkout) and open My Subscription (or `after`). */
   buy: (req: ActivationRequest, after?: string) => Promise<void>;
   reload: () => void;
   store: EntitlementStore | null;
@@ -154,20 +157,140 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
     [store, user, api],
   );
 
+  const paidAction = useCallback<Value["paidAction"]>(
+    async (action, req) => {
+      if (!enabled || !user || !store || inFlight.current) return false;
+      inFlight.current = true;
+      setBusy(true);
+      try {
+        const a = await api();
+        const token = await a.getIdToken();
+        if (!token) throw new Error("Sign in again to continue.");
+        const res = await fetch("/api/subscription/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ action, productId: req?.productId, billingPeriod: req?.billingPeriod }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { message?: string; outcome?: string };
+        if (!res.ok) {
+          showToast(data.message || "Could not update subscription.", res.status === 409 ? "info" : "error");
+          return false;
+        }
+        setState(await store.load());
+        setError("");
+        if (data.message) showToast(data.message, "ok");
+        return true;
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "Could not update subscription.";
+        setError(msg);
+        showToast(msg, "error");
+        return false;
+      } finally {
+        inFlight.current = false;
+        setBusy(false);
+      }
+    },
+    [enabled, user, store, api],
+  );
+
   const buy = useCallback<Value["buy"]>(
     async (req, after = "/account/subscription") => {
-      if (BILLING_MODE !== "paymentless_preview") throw new Error("Real billing is not wired up yet.");
       if (enabled && !user) {
         savePending(req, after);
         navigate("/signin?next=" + encodeURIComponent(after));
         return;
       }
-      const change = await run((s, ctx) => activate(s, req, ctx));
-      if (!change) return;
-      showToast(ACTIVATED.has(change.outcome) ? PREVIEW_TOAST : change.message, change.outcome === "blocked" ? "info" : "ok");
-      navigate(after);
+      if (BILLING_MODE === "paymentless_preview") {
+        const change = await run((s, ctx) => activate(s, req, ctx));
+        if (!change) return;
+        showToast(ACTIVATED.has(change.outcome) ? PREVIEW_TOAST : change.message, change.outcome === "blocked" ? "info" : "ok");
+        navigate(after);
+        return;
+      }
+      if (!enabled || !user || !store) {
+        showToast("Sign-in must be configured for paid checkout.", "error");
+        return;
+      }
+      if (inFlight.current) return;
+      inFlight.current = true;
+      setBusy(true);
+      try {
+        const a = await api();
+        const token = await a.getIdToken();
+        if (!token) throw new Error("Sign in again to continue.");
+        const orderRes = await fetch("/api/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(req),
+        });
+        const orderData = (await orderRes.json().catch(() => ({}))) as {
+          order_id?: string;
+          amount?: number;
+          currency?: string;
+          key_id?: string;
+          product_name?: string;
+          prefill?: { name?: string; email?: string };
+          outcome?: string;
+          action?: "keep_current" | "schedule_downgrade";
+          message?: string;
+        };
+        if (!orderRes.ok) {
+          if (orderData.outcome === "use_action" && orderData.action) {
+            const actRes = await fetch("/api/subscription/action", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ action: orderData.action, productId: req.productId, billingPeriod: req.billingPeriod }),
+            });
+            const actData = (await actRes.json().catch(() => ({}))) as { message?: string };
+            if (!actRes.ok) throw new Error(actData.message || "Could not update subscription.");
+            setState(await store.load());
+            setError("");
+            showToast(actData.message || "Subscription updated.", "ok");
+            navigate(after);
+            return;
+          }
+          showToast(orderData.message || "Could not start checkout.", orderRes.status === 409 ? "info" : "error");
+          return;
+        }
+        const keyId = (import.meta.env.VITE_RAZORPAY_KEY_ID || orderData.key_id || "").trim();
+        if (!keyId || !orderData.order_id || !orderData.amount || !orderData.currency) {
+          throw new Error("Payment order details were incomplete.");
+        }
+        const payment = await openRazorpayCheckout({
+          keyId,
+          orderId: orderData.order_id,
+          amount: orderData.amount,
+          currency: orderData.currency,
+          productName: orderData.product_name || "XORA Plan",
+          prefill: orderData.prefill ?? { name: user.name, email: user.email },
+        });
+        const verifyRes = await fetch("/api/verify-payment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(payment),
+        });
+        const verifyData = (await verifyRes.json().catch(() => ({}))) as { ok?: boolean; message?: string };
+        if (!verifyRes.ok || !verifyData.ok) {
+          throw new Error(verifyData.message || "Payment verification failed.");
+        }
+        setState(await store.load());
+        setError("");
+        showToast(verifyData.message || "Payment confirmed. Your XORA plan is active.", "ok");
+        navigate(after);
+      } catch (e) {
+        if (e instanceof CheckoutCancelledError) {
+          showToast(e.message, "info");
+          return;
+        }
+        const msg = e instanceof Error ? e.message : "Payment could not be completed.";
+        setError(msg);
+        showToast(msg, "error");
+      } finally {
+        inFlight.current = false;
+        setBusy(false);
+      }
     },
-    [enabled, user, run],
+    [enabled, user, store, api, run],
   );
 
   // After sign-in, continue the Buy Now that sent the learner there (once).
@@ -181,8 +304,8 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
   }, [ready, store, mode, buy]);
 
   const value = useMemo<Value>(
-    () => ({ ready, mode, state, error, busy, run, buy, reload: () => setTick((n) => n + 1), store }),
-    [ready, mode, state, error, busy, run, buy, store],
+    () => ({ ready, mode, state, error, busy, run, paidAction, buy, reload: () => setTick((n) => n + 1), store }),
+    [ready, mode, state, error, busy, run, paidAction, buy, store],
   );
   return <Ctx_.Provider value={value}>{children}</Ctx_.Provider>;
 }

@@ -1,7 +1,10 @@
 {
+  "platform": {
+    "apiRuntime": "node:20"
+  },
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/brand/*", "/fonts/*", "/futures-edge/*", "/promos/*"]
+    "exclude": ["/api/*", "/assets/*", "/brand/*", "/fonts/*", "/futures-edge/*", "/promos/*"]
   },
   "routes": [
     { "route": "/promos/*", "headers": { "Cache-Control": "no-cache" } },

@@ -1,0 +1,91 @@
+{
+  "periodDays": {
+    "weekly": 7,
+    "monthly": 30
+  },
+  "courseAccessDays": null,
+  "campaign": {
+    "id": "founders-launch",
+    "name": "XORA FOUNDERS LAUNCH OFFER",
+    "headline": "Trade Smarter. Learn Better. Launch for Less.",
+    "label": "Founders launch price",
+    "description": "Launch prices for the first period of any plan, the complete course and the Starter Pack.",
+    "enabled": true,
+    "startsAt": null,
+    "endsAt": null,
+    "customerCap": 100,
+    "customerCapActive": false,
+    "firstPeriodOnly": true
+  },
+  "plans": [
+    {
+      "planId": "starter",
+      "planName": "XORA Starter",
+      "productType": "app_subscription",
+      "tagline": "For beginners and paper traders.",
+      "rank": 1,
+      "prices": {
+        "weekly": { "regular": 599, "launch": 59 },
+        "monthly": { "regular": 1999, "launch": 199 }
+      },
+      "concurrentTrades": 0,
+      "displayOrder": 1,
+      "enabled": true,
+      "campaignId": "founders-launch"
+    },
+    {
+      "planId": "trader",
+      "planName": "XORA Trader",
+      "productType": "app_subscription",
+      "tagline": "For active manual and alert traders.",
+      "rank": 2,
+      "prices": {
+        "weekly": { "regular": 2399, "launch": 239 },
+        "monthly": { "regular": 7999, "launch": 799 }
+      },
+      "concurrentTrades": 5,
+      "displayOrder": 2,
+      "enabled": true,
+      "campaignId": "founders-launch",
+      "recommended": true
+    },
+    {
+      "planId": "pro",
+      "planName": "XORA Pro",
+      "productType": "app_subscription",
+      "tagline": "For full-automation futures traders.",
+      "rank": 3,
+      "prices": {
+        "weekly": { "regular": 4799, "launch": 479 },
+        "monthly": { "regular": 15999, "launch": 1599 }
+      },
+      "concurrentTrades": 10,
+      "displayOrder": 3,
+      "enabled": true,
+      "campaignId": "founders-launch"
+    }
+  ],
+  "course": {
+    "productId": "course",
+    "name": "Complete XORA Futures Edge",
+    "productType": "course",
+    "regular": 1999,
+    "launch": 999,
+    "enabled": true,
+    "campaignId": "founders-launch"
+  },
+  "bundle": {
+    "productId": "bundle",
+    "name": "XORA Complete Starter Pack",
+    "productType": "bundle",
+    "regular": 9998,
+    "launch": 1499,
+    "enabled": true,
+    "campaignId": "founders-launch",
+    "includes": {
+      "course": true,
+      "plan": "trader",
+      "period": "monthly"
+    }
+  }
+}

@@ -48,13 +48,13 @@ export function appStatus(app: AppEntitlement | null, now: number): AppEntitleme
   if (now >= app.expiresAt) return "expired";
   if (app.cancelAtPeriodEnd) return "cancelled";
   if (app.scheduledChange) return "scheduled_change";
-  return "active_preview";
+  return app.isRealPurchase ? "active" : "active_preview";
 }
 
 /** The plan whose features the learner has now, or null. */
 export function activePlan(s: EntitlementState, now: number): AppPlanId | null {
   const st = appStatus(s.app, now);
-  return st === "active_preview" || st === "cancelled" || st === "scheduled_change" ? s.app!.planId : null;
+  return st === "active" || st === "active_preview" || st === "cancelled" || st === "scheduled_change" ? s.app!.planId : null;
 }
 
 export function hasCourse(s: EntitlementState, now: number): boolean {
@@ -156,7 +156,7 @@ export function activate(s: EntitlementState, req: ActivationRequest, ctx: Ctx):
   const period: BillingPeriod = req.billingPeriod ?? "monthly";
   const name = getPlan(planId).planName;
   const status = appStatus(s.app, ctx.now);
-  const live = status === "active_preview" || status === "cancelled" || status === "scheduled_change";
+  const live = status === "active" || status === "active_preview" || status === "cancelled" || status === "scheduled_change";
 
   if (live) {
     const cur = s.app!;

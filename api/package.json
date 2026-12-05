@@ -1,0 +1,14 @@
+{
+  "name": "xora-website-api",
+  "private": true,
+  "type": "module",
+  "main": "src/index.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.5.0",
+    "firebase-admin": "^13.0.2",
+    "razorpay": "^2.9.6"
+  }
+}

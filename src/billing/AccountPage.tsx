@@ -3,7 +3,7 @@ import { BookOpen, CreditCard, GraduationCap, RefreshCw } from "lucide-react";
 import { useAuth } from "@/auth/AuthProvider";
 import { linkClick, navigate } from "@/lib/router";
 import { showToast } from "@/components/ui/Toast";
-import { COURSE_PRODUCT, PLAN_FEATURES } from "./catalog";
+import { BILLING_MODE, COURSE_PRODUCT, PLAN_FEATURES } from "./catalog";
 import { useEntitlements } from "./EntitlementProvider";
 import { getPlan, inr, periodLabel, planQuote } from "./pricing";
 import { appStatus, cancel, daysLeft, hasCourse, keepCurrent, renew, type Change } from "./subscriptions";
@@ -13,6 +13,7 @@ import "./pricing.css";
 const fmt = (n: number | null) => (n == null ? "No expiry" : new Date(n).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }));
 
 const STATUS_TEXT = {
+  active: ["Active", "ok"],
   active_preview: ["Active · Preview", "ok"],
   scheduled_change: ["Active · change scheduled", "ok"],
   cancelled: ["Cancelled · access until expiry", "warn"],
@@ -23,7 +24,7 @@ const STATUS_TEXT = {
 
 export function AccountPage() {
   const { enabled, ready: authReady, user } = useAuth();
-  const { ready, state, error, busy, run, mode, store, reload } = useEntitlements();
+  const { ready, state, error, busy, run, paidAction, buy, mode, store, reload } = useEntitlements();
   const [history, setHistory] = useState<SubscriptionRecord[] | null>(null);
   const now = Date.now();
 
@@ -64,13 +65,15 @@ export function AccountPage() {
             {user ? <>{user.name} · {user.email}</> : "Local preview (this browser only; sign-in is not configured here)"}
           </p>
         </div>
-        <p className="pr-preview" role="note">
-          <span>
-            <b>Preview Mode.</b> Plans here were activated without payment and are recorded as previews, not purchases. Nothing renews
-            automatically and nothing is ever charged.
-            {mode === "local" ? " This local preview is not linked to an account and is not a verified entitlement." : ""}
-          </span>
-        </p>
+        {BILLING_MODE === "paymentless_preview" && !app?.isRealPurchase && !state.course?.isRealPurchase ? (
+          <p className="pr-preview" role="note">
+            <span>
+              <b>Preview Mode.</b> Plans here were activated without payment and are recorded as previews, not purchases. Nothing renews
+              automatically and nothing is ever charged.
+              {mode === "local" ? " This local preview is not linked to an account and is not a verified entitlement." : ""}
+            </span>
+          </p>
+        ) : null}
         {error ? (
           <p className="acc-msg" role="alert">
             {error} <button type="button" className="pr-buy pr-buy-ghost" style={{ width: "auto", minHeight: 36, marginLeft: 8 }} onClick={reload}><RefreshCw size={14} aria-hidden /> Retry</button>
@@ -81,11 +84,13 @@ export function AccountPage() {
           <h2 id="acc-plan">
             <CreditCard size={20} aria-hidden /> {plan ? plan.planName : "XORA app plan"}
             <span className={`acc-pill ${tone}`}>{statusText}</span>
-            {app ? <span className="acc-pill preview">Preview Mode</span> : null}
+            {app && !app.isRealPurchase ? <span className="acc-pill preview">Preview Mode</span> : null}
           </h2>
           {!app || st === "superseded" ? (
             <>
-              <p className="acc-who">You are on a free account. Choose Starter, Trader or Pro to activate a plan in Preview Mode.</p>
+              <p className="acc-who">
+                You are on a free account. Choose Starter, Trader or Pro on the pricing page{BILLING_MODE === "paymentless_preview" ? " to activate a plan in Preview Mode" : ""}.
+              </p>
               <div className="acc-actions">
                 <a className="pr-buy" href="/pricing" onClick={linkClick("/pricing")}>View pricing</a>
               </div>
@@ -99,7 +104,7 @@ export function AccountPage() {
                 <div><dt>Days remaining</dt><dd>{st === "expired" ? 0 : left}</dd></div>
                 <div><dt>Regular price</dt><dd>{inr(app.regularPriceINR)} / {periodLabel(app.billingPeriod)}</dd></div>
                 <div><dt>Offer price shown</dt><dd>{inr(app.displayedOfferPriceINR)}{app.viaBundle ? " (in Starter Pack)" : ""}</dd></div>
-                <div><dt>Amount paid</dt><dd>{inr(0)} · Preview</dd></div>
+                <div><dt>Amount paid</dt><dd>{app.isRealPurchase ? inr(app.amountCollected) : `${inr(0)} · Preview`}</dd></div>
                 <div><dt>Concurrent auto-trades (proposed)</dt><dd>{String(PLAN_FEATURES.find((f) => f.id === "concurrent")?.values[app.planId] ?? "")}</dd></div>
               </dl>
               {app.scheduledChange ? (
@@ -110,8 +115,8 @@ export function AccountPage() {
               {app.cancelAtPeriodEnd && st !== "expired" ? <p className="acc-msg">Cancelled: there will be no next period. You keep {plan!.planName} until {fmt(app.expiresAt)}.</p> : null}
               {st === "expired" && renewQuote && next ? (
                 <p className="acc-msg">
-                  This preview period has ended. Renewing starts a new {next.billingPeriod} period of {getPlan(next.planId).planName}
-                  {" "}(shown at {inr(renewQuote.price)}{renewQuote.launchApplied ? " launch price" : ", the regular price after your first period"}; nothing is charged).
+                  This period has ended. Renewing starts a new {next.billingPeriod} period of {getPlan(next.planId).planName}
+                  {" "}({inr(renewQuote.price)}{renewQuote.launchApplied ? " launch price" : ", regular price"}).
                 </p>
               ) : null}
               <ul className="pr-feats">
@@ -122,15 +127,19 @@ export function AccountPage() {
               </ul>
               <div className="acc-actions">
                 {st === "expired" ? (
-                  <button type="button" className="pr-buy" disabled={busy} onClick={() => act(renew)}>Renew Preview</button>
+                  app.isRealPurchase || BILLING_MODE === "payments" ? (
+                    <button type="button" className="pr-buy" disabled={busy} onClick={() => next && buy({ productId: next.planId, billingPeriod: next.billingPeriod }, "/account/subscription")}>Renew Plan</button>
+                  ) : (
+                    <button type="button" className="pr-buy" disabled={busy} onClick={() => act(renew)}>Renew Preview</button>
+                  )
                 ) : (
                   <>
                     {app.planId !== "pro" ? <a className="pr-buy" href="/pricing" onClick={linkClick("/pricing")}>Upgrade Plan</a> : null}
                     <a className="pr-buy pr-buy-ghost" href="/pricing" onClick={linkClick("/pricing")}>Change Plan</a>
                     {app.cancelAtPeriodEnd || app.scheduledChange ? (
-                      <button type="button" className="pr-buy pr-buy-ghost" disabled={busy} onClick={() => act(keepCurrent)}>Keep current plan</button>
+                      <button type="button" className="pr-buy pr-buy-ghost" disabled={busy} onClick={() => (app.isRealPurchase ? paidAction("keep_current") : act(keepCurrent))}>Keep current plan</button>
                     ) : (
-                      <button type="button" className="pr-buy pr-buy-ghost" disabled={busy} onClick={() => act(cancel)}>Cancel Preview</button>
+                      <button type="button" className="pr-buy pr-buy-ghost" disabled={busy} onClick={() => (app.isRealPurchase ? paidAction("cancel") : act(cancel))}>{app.isRealPurchase ? "Cancel Plan" : "Cancel Preview"}</button>
                     )}
                   </>
                 )}
@@ -145,14 +154,14 @@ export function AccountPage() {
           <h2 id="acc-course">
             <GraduationCap size={20} aria-hidden /> {COURSE_PRODUCT.name}
             <span className={`acc-pill ${course ? "ok" : "off"}`}>{course ? "Unlocked" : "Free introduction only"}</span>
-            {course ? <span className="acc-pill preview">Preview Mode</span> : null}
+            {course && !state.course?.isRealPurchase ? <span className="acc-pill preview">Preview Mode</span> : null}
           </h2>
           {course && state.course ? (
             <dl className="acc-grid">
               <div><dt>Activated</dt><dd>{fmt(state.course.activatedAt)}</dd></div>
               <div><dt>Access</dt><dd>{state.course.expiresAt == null ? "No automatic expiry" : `Until ${fmt(state.course.expiresAt)}`}</dd></div>
               <div><dt>From</dt><dd>{state.course.viaBundle ? "Complete Starter Pack" : "Course"}</dd></div>
-              <div><dt>Amount paid</dt><dd>{inr(0)} · Preview</dd></div>
+              <div><dt>Amount paid</dt><dd>{state.course.isRealPurchase ? inr(state.course.amountCollected) : `${inr(0)} · Preview`}</dd></div>
             </dl>
           ) : (
             <p className="acc-who">You can watch the welcome video and the first two lessons. Unlock all 27 lessons and checkpoints from the pricing page.</p>
@@ -171,7 +180,7 @@ export function AccountPage() {
               {history.slice(0, 20).map((r) => (
                 <li key={r.subscriptionId}>
                   {fmt(r.createdAt || r.activatedAt)} · {r.planId === "course" ? "Course" : `${getPlan(r.planId).planName} (${r.billingPeriod})`}
-                  {r.bundleId ? " · Starter Pack" : ""} · {r.status.replace("_", " ")} · shown {inr(r.displayedOfferPriceINR)} · paid {inr(0)}
+                  {r.bundleId ? " · Starter Pack" : ""} · {r.status.replace("_", " ")} · shown {inr(r.displayedOfferPriceINR)} · paid {inr(r.amountCollected || 0)}
                 </li>
               ))}
             </ul>

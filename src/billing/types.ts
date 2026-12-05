@@ -69,7 +69,7 @@ export type Quote = {
 
 // ── Subscriptions and entitlements ───────────────────────────────────────────
 
-export type SubscriptionStatus = "active_preview" | "expired" | "cancelled" | "scheduled_change" | "superseded";
+export type SubscriptionStatus = "active_preview" | "active" | "expired" | "cancelled" | "scheduled_change" | "superseded";
 
 /** Fixed markers on every preview grant, so it can never be mistaken for a paid record. */
 export type PreviewMarkers = {
@@ -79,6 +79,19 @@ export type PreviewMarkers = {
   isRealPurchase: false;
 };
 
+/** Markers written only by trusted backend endpoints after payment verification. */
+export type PaidMarkers = {
+  activationSource: "payment";
+  paymentStatus: "paid";
+  amountCollected: number;
+  isRealPurchase: true;
+  provider?: "razorpay";
+  providerOrderId?: string;
+  providerPaymentId?: string;
+};
+
+export type EntitlementMarkers = PreviewMarkers | PaidMarkers;
+
 export const PREVIEW_MARKERS: PreviewMarkers = {
   activationSource: "paymentless_preview",
   paymentStatus: "not_applicable",
@@ -87,7 +100,7 @@ export const PREVIEW_MARKERS: PreviewMarkers = {
 };
 
 /** One activation record (subscriptions collection), kept as history. Dates are epoch milliseconds. */
-export type SubscriptionRecord = PreviewMarkers & {
+export type SubscriptionRecord = EntitlementMarkers & {
   subscriptionId: string;
   userId: string;
   planId: AppPlanId | "course";
@@ -107,7 +120,7 @@ export type SubscriptionRecord = PreviewMarkers & {
 };
 
 /** The learner's current app plan. */
-export type AppEntitlement = PreviewMarkers & {
+export type AppEntitlement = EntitlementMarkers & {
   subscriptionId: string;
   planId: AppPlanId;
   billingPeriod: BillingPeriod;
@@ -124,7 +137,7 @@ export type AppEntitlement = PreviewMarkers & {
   cancelAtPeriodEnd: boolean;
 };
 
-export type CourseEntitlement = PreviewMarkers & {
+export type CourseEntitlement = EntitlementMarkers & {
   subscriptionId: string;
   activatedAt: number;
   expiresAt: number | null;

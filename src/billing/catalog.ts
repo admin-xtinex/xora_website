@@ -1,99 +1,30 @@
 // The single source of every price, plan, feature and campaign setting on the site.
-// Components read prices only through src/billing/pricing.ts; never type a price anywhere else.
+// Prices, plans and campaign definitions come from api/lib/catalog.json so frontend and backend never drift.
+import catalogData from "../../api/lib/catalog.json";
 import type { AppPlanId, BillingPeriod, Campaign, PlanProduct, OneTimeProduct, FeatureRow } from "./types";
 
-/** Paymentless Preview Mode: Buy Now grants a preview entitlement without any payment. Real billing replaces this later. */
-export const BILLING_MODE: "paymentless_preview" | "payments" = "paymentless_preview";
+/** Billing mode: "payments" uses Razorpay Checkout + /api/*; otherwise Paymentless Preview Mode. */
+export const BILLING_MODE: "paymentless_preview" | "payments" =
+  import.meta.env.VITE_BILLING_MODE === "payments" ? "payments" : "paymentless_preview";
 
 /** Lock course lessons beyond the free introduction behind the course entitlement. */
 export const COURSE_PAYWALL_ENABLED = true;
 
-/** Days of access per billing period. Monthly is 30 days during preview (documented in docs/PRICING_ARCHITECTURE.md). */
-export const PERIOD_DAYS: Record<BillingPeriod, number> = { weekly: 7, monthly: 30 };
+/** Days of access per billing period. Monthly is 30 days (documented in docs/PRICING_ARCHITECTURE.md). */
+export const PERIOD_DAYS: Record<BillingPeriod, number> = catalogData.periodDays;
 
-/** Full-course access length in days; null = no automatic expiry (the preview policy). */
-export const COURSE_ACCESS_DAYS: number | null = null;
+/** Full-course access length in days; null = no automatic expiry. */
+export const COURSE_ACCESS_DAYS: number | null = catalogData.courseAccessDays;
 
-export const FOUNDERS_CAMPAIGN: Campaign = {
-  id: "founders-launch",
-  name: "XORA FOUNDERS LAUNCH OFFER",
-  headline: "Trade Smarter. Learn Better. Launch for Less.",
-  label: "Founders launch price",
-  description: "Launch prices for the first period of any plan, the complete course and the Starter Pack.",
-  enabled: true,
-  // No launch date has been fixed yet: leave both null until it is. A countdown appears only when endsAt is set.
-  startsAt: null,
-  endsAt: null,
-  // Intended: 30 days or the first 100 paying customers. Only real, verified payments may count toward the cap,
-  // so it stays inactive while the site runs in Paymentless Preview Mode.
-  customerCap: 100,
-  customerCapActive: false,
-  firstPeriodOnly: true,
-};
+export const FOUNDERS_CAMPAIGN: Campaign = catalogData.campaign;
 
 /** Shown in the app plans; plan tiers are not tied to the app's strategy modes. */
-export const APP_PLANS: PlanProduct[] = [
-  {
-    planId: "starter",
-    planName: "XORA Starter",
-    productType: "app_subscription",
-    tagline: "For beginners and paper traders.",
-    rank: 1,
-    // Founders launch: 90% off the first period.
-    prices: { weekly: { regular: 599, launch: 59 }, monthly: { regular: 1999, launch: 199 } },
-    concurrentTrades: 0,
-    displayOrder: 1,
-    enabled: true,
-    campaignId: "founders-launch",
-  },
-  {
-    planId: "trader",
-    planName: "XORA Trader",
-    productType: "app_subscription",
-    tagline: "For active manual and alert traders.",
-    rank: 2,
-    prices: { weekly: { regular: 2399, launch: 239 }, monthly: { regular: 7999, launch: 799 } },
-    concurrentTrades: 5,
-    displayOrder: 2,
-    enabled: true,
-    campaignId: "founders-launch",
-    recommended: true,
-  },
-  {
-    planId: "pro",
-    planName: "XORA Pro",
-    productType: "app_subscription",
-    tagline: "For full-automation futures traders.",
-    rank: 3,
-    prices: { weekly: { regular: 4799, launch: 479 }, monthly: { regular: 15999, launch: 1599 } },
-    concurrentTrades: 10,
-    displayOrder: 3,
-    enabled: true,
-    campaignId: "founders-launch",
-  },
-];
+export const APP_PLANS: PlanProduct[] = catalogData.plans as PlanProduct[];
 
-export const COURSE_PRODUCT: OneTimeProduct = {
-  productId: "course",
-  name: "Complete XORA Futures Edge",
-  productType: "course",
-  regular: 1999,
-  launch: 999,
-  enabled: true,
-  campaignId: "founders-launch",
-};
+export const COURSE_PRODUCT: OneTimeProduct = catalogData.course as OneTimeProduct;
 
-export const BUNDLE_PRODUCT: OneTimeProduct & { includes: { course: true; plan: AppPlanId; period: BillingPeriod } } = {
-  productId: "bundle",
-  name: "XORA Complete Starter Pack",
-  productType: "bundle",
-  // Course regular ₹1,999 + Trader monthly regular ₹7,999. Launch: below course ₹999 + Trader ₹799 bought separately.
-  regular: 9998,
-  launch: 1499,
-  enabled: true,
-  campaignId: "founders-launch",
-  includes: { course: true, plan: "trader", period: "monthly" },
-};
+export const BUNDLE_PRODUCT: OneTimeProduct & { includes: { course: true; plan: AppPlanId; period: BillingPeriod } } =
+  catalogData.bundle as OneTimeProduct & { includes: { course: true; plan: AppPlanId; period: BillingPeriod } };
 
 /** Lessons open to every signed-in learner (the Free Introduction); everything else needs the course entitlement. */
 export const FREE_LESSONS = ["V00", "T01", "T02"] as const;

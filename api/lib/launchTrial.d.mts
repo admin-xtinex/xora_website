@@ -1,38 +1,38 @@
-export type LaunchPlan = { planId: string; name: string; regularINR: number; launchINR: number };
+export type LaunchPlan = { name: string; launchPlanId: string; regularPlanId: string; launchINR: number; regularINR: number };
 export type LaunchConfig = {
   mode: "test" | "live";
   enabled: boolean;
   trialDays: number;
   upfront: { name: string; amountPaise: number };
   totalCount: number;
+  renewTotalCount: number;
   plans: Record<string, LaunchPlan>;
-  offers: Record<string, Record<string, string | null>>;
 };
 export const LAUNCH: LaunchConfig;
 export const TIERS: string[];
-export const METHODS: string[];
-export function launchAvailability(cfg?: LaunchConfig): Record<string, Record<string, boolean>>;
-export function resolveLaunchRequest(opts: { tier: unknown; method: unknown; keyId?: string; cfg?: LaunchConfig }):
+export function launchAvailability(cfg?: LaunchConfig): Record<string, boolean>;
+export function resolveLaunchRequest(opts: { tier: unknown; keyId?: string; cfg?: LaunchConfig }):
   | { ok: false; status: number; message: string }
-  | { ok: true; plan: LaunchPlan; offerId: string };
-export function buildSubscriptionParams(opts: {
-  tier: string;
-  method: string;
-  uid: string;
-  plan: LaunchPlan;
-  offerId: string;
-  cfg?: LaunchConfig;
-  now?: number;
-}): {
+  | { ok: true; plan: LaunchPlan };
+type SubParams = {
   plan_id: string;
   total_count: number;
   quantity: number;
   customer_notify: number;
   start_at: number;
-  offer_id: string;
-  addons: { item: { name: string; amount: number; currency: string } }[];
+  addons?: { item: { name: string; amount: number; currency: string } }[];
   notes: Record<string, string>;
 };
+export function buildSubscriptionParams(opts: { tier: string; uid: string; plan: LaunchPlan; cfg?: LaunchConfig; now?: number }): SubParams;
+export function buildRenewalParams(opts: {
+  tier: string;
+  uid: string;
+  plan: LaunchPlan;
+  launchEndsAt: number | null;
+  cfg?: LaunchConfig;
+  now?: number;
+}): SubParams;
+export function launchEndsAtFrom(sub: Record<string, number | null | undefined>, cfg?: LaunchConfig): number | null;
 export function verifySubscriptionSignature(opts: {
   subscriptionId?: string;
   paymentId?: string;

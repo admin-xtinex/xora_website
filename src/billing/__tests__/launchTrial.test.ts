@@ -2,13 +2,17 @@ import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   LAUNCH,
+  buildRenewalParams,
   buildSubscriptionParams,
   launchAvailability,
+  launchEndsAtFrom,
   launchSchedule,
   resolveLaunchRequest,
   verifySubscriptionSignature,
 } from "../../../api/lib/launchTrial.mjs";
 import catalog from "../../../api/lib/catalog.json";
+
+const DAY = 24 * 3600;
 
 describe("launch offer config", () => {
   it("uses the same regular and launch prices as the pricing catalog", () => {
@@ -17,45 +21,66 @@ describe("launch offer config", () => {
       expect(l, p.planId).toBeTruthy();
       expect(l.regularINR).toBe(p.prices.monthly.regular);
       expect(l.launchINR).toBe(p.prices.monthly.launch);
+      expect(l.launchPlanId).toMatch(/^plan_/);
+      expect(l.regularPlanId).toMatch(/^plan_/);
+      expect(l.launchPlanId).not.toBe(l.regularPlanId);
     }
   });
-  it("charges ₹1 up front for a 3-day trial", () => {
+  it("charges ₹1 up front for a 3-day trial and bills the launch month once", () => {
     expect(LAUNCH.upfront.amountPaise).toBe(100);
     expect(LAUNCH.trialDays).toBe(3);
+    expect(LAUNCH.totalCount).toBe(1);
+    expect(launchAvailability()).toEqual({ starter: true, trader: true, pro: true });
   });
 });
 
 describe("resolveLaunchRequest", () => {
-  it("accepts a configured tier and method", () => {
-    const r = resolveLaunchRequest({ tier: "starter", method: "card", keyId: "rzp_test_x" });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.offerId).toMatch(/^offer_/);
+  it("accepts each tier", () => {
+    for (const t of ["starter", "trader", "pro"]) expect(resolveLaunchRequest({ tier: t, keyId: "rzp_test_x" }).ok).toBe(true);
   });
-  it("rejects unknown tiers and methods", () => {
-    expect(resolveLaunchRequest({ tier: "gold", method: "card" })).toMatchObject({ ok: false, status: 400 });
-    expect(resolveLaunchRequest({ tier: "starter", method: "netbanking" })).toMatchObject({ ok: false, status: 400 });
+  it("rejects an unknown tier", () => {
+    expect(resolveLaunchRequest({ tier: "gold" })).toMatchObject({ ok: false, status: 400 });
   });
   it("refuses a live key while the config is Test-mode", () => {
-    expect(resolveLaunchRequest({ tier: "starter", method: "card", keyId: "rzp_live_x" })).toMatchObject({ ok: false, status: 503 });
+    expect(resolveLaunchRequest({ tier: "starter", keyId: "rzp_live_x" })).toMatchObject({ ok: false, status: 503 });
   });
-  it("says so when an offer for that method is not set up", () => {
-    const cfg = { ...LAUNCH, offers: { ...LAUNCH.offers, trader: { card: null, upi: null } } };
-    expect(resolveLaunchRequest({ tier: "trader", method: "upi", cfg })).toMatchObject({ ok: false, status: 409 });
-    expect(launchAvailability(cfg).trader.upi).toBe(false);
+  it("is off when disabled", () => {
+    expect(resolveLaunchRequest({ tier: "starter", cfg: { ...LAUNCH, enabled: false } })).toMatchObject({ ok: false, status: 409 });
   });
 });
 
-describe("buildSubscriptionParams", () => {
-  it("starts the plan after the trial, with ₹1 up front and the launch offer", () => {
+describe("buildSubscriptionParams (launch)", () => {
+  it("charges ₹1 now and one launch-month cycle after the 3-day trial — no offer", () => {
     const now = Date.UTC(2026, 11, 5, 7, 0, 0);
-    const r = resolveLaunchRequest({ tier: "starter", method: "card" });
-    if (!r.ok) throw new Error("starter/card should be configured");
-    const p = buildSubscriptionParams({ tier: "starter", method: "card", uid: "u1", plan: r.plan, offerId: r.offerId, now });
-    expect(p.plan_id).toBe(LAUNCH.plans.starter.planId);
-    expect(p.offer_id).toBe(r.offerId);
-    expect(p.start_at).toBe(now / 1000 + 3 * 24 * 3600);
+    const p = buildSubscriptionParams({ tier: "trader", uid: "u1", plan: LAUNCH.plans.trader, now });
+    expect(p.plan_id).toBe(LAUNCH.plans.trader.launchPlanId);
+    expect(p.total_count).toBe(1);
+    expect(p.start_at).toBe(now / 1000 + 3 * DAY);
     expect(p.addons).toEqual([{ item: { name: LAUNCH.upfront.name, amount: 100, currency: "INR" } }]);
-    expect(p.notes).toMatchObject({ uid: "u1", tier: "starter", method: "card" });
+    expect(p).not.toHaveProperty("offer_id");
+    expect(p.notes).toMatchObject({ uid: "u1", tier: "trader", kind: "launch" });
+  });
+});
+
+describe("buildRenewalParams", () => {
+  const now = Date.UTC(2026, 11, 30, 7, 0, 0);
+  it("starts the regular plan when the launch month ends, with no upfront charge", () => {
+    const ends = now / 1000 + 10 * DAY;
+    const p = buildRenewalParams({ tier: "pro", uid: "u1", plan: LAUNCH.plans.pro, launchEndsAt: ends, now });
+    expect(p.plan_id).toBe(LAUNCH.plans.pro.regularPlanId);
+    expect(p.start_at).toBe(ends);
+    expect(p.total_count).toBe(LAUNCH.renewTotalCount);
+    expect(p.addons).toBeUndefined();
+    expect(p.notes).toMatchObject({ kind: "renewal", tier: "pro" });
+  });
+  it("never starts in the past", () => {
+    const p = buildRenewalParams({ tier: "pro", uid: "u1", plan: LAUNCH.plans.pro, launchEndsAt: now / 1000 - DAY, now });
+    expect(p.start_at).toBe(now / 1000 + 3600);
+  });
+  it("reads the launch end from Razorpay's subscription", () => {
+    expect(launchEndsAtFrom({ current_end: 200 })).toBe(200);
+    expect(launchEndsAtFrom({ start_at: 100 })).toBe(100 + 30 * DAY);
+    expect(launchEndsAtFrom({})).toBeNull();
   });
 });
 
@@ -72,7 +97,9 @@ describe("verifySubscriptionSignature", () => {
 });
 
 describe("launchSchedule", () => {
-  it("states the full schedule in plain words", () => {
-    expect(launchSchedule(LAUNCH.plans.pro).text).toBe("₹1 today for 3 days, then ₹1,599 for your first month, then ₹15,999/month. Cancel anytime.");
+  it("states the full schedule, including the one-tap renewal", () => {
+    expect(launchSchedule(LAUNCH.plans.pro).text).toBe(
+      "₹1 today for 3 days, then ₹1,599 for your first month. To continue after that, approve ₹15,999/month in one tap. Cancel anytime.",
+    );
   });
 });

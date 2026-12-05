@@ -3,6 +3,7 @@ import { Check, Clock, GraduationCap, Info, Minus, Package, ShieldAlert, Sparkle
 import { linkClick } from "@/lib/router";
 import { APP_PLANS, BILLING_MODE, BUNDLE_PRODUCT, COURSE_FEATURES, COURSE_PRODUCT, FOUNDERS_CAMPAIGN, PLAN_FEATURES, PLAN_ORDER } from "./catalog";
 import { useEntitlements } from "./EntitlementProvider";
+import { isLaunchTier, useLaunchOffer } from "./launch";
 import { activePlan, hasCourse } from "./subscriptions";
 import { bundleQuote, campaignActive, campaignRemainingMs, courseQuote, getPlan, inr, periodLabel, planQuote } from "./pricing";
 import type { ActivationRequest, BillingPeriod, FeatureRow, Quote } from "./types";
@@ -32,6 +33,7 @@ function Countdown({ ms }: { ms: number }) {
 
 export function PricingPage() {
   const { buy, busy, state, mode } = useEntitlements();
+  const launch = useLaunchOffer();
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
   const [pending, setPending] = useState<string | null>(null);
   const now = Date.now();
@@ -79,6 +81,15 @@ export function PricingPage() {
             {remaining != null ? <Countdown ms={remaining} /> : null}
           </div>
         ) : null}
+        {launch.config && !launch.used ? (
+          <div className="pr-offer pr-launch-hero" role="note">
+            <Sparkles size={18} aria-hidden />
+            <div>
+              <b>LAUNCH &amp; WELCOME OFFER</b>
+              <span>Try any XORA plan for ₹1 for 3 days, then your first month at the launch price. Monthly billing.</span>
+            </div>
+          </div>
+        ) : null}
         {BILLING_MODE === "paymentless_preview" ? (
           <p className="pr-preview" role="note">
             <Info size={16} aria-hidden />
@@ -106,13 +117,30 @@ export function PricingPage() {
           {[...APP_PLANS].filter((p) => p.enabled).sort((a, b) => a.displayOrder - b.displayOrder).map((plan) => {
             const q = planQuote(plan.planId, period, { launchUsed: launchUsed.app });
             const mine = current === plan.planId && state.app?.billingPeriod === period;
+            const tier = isLaunchTier(plan.planId) ? plan.planId : null;
+            const lp = tier && period === "monthly" && !launch.used && launch.config?.available[tier] ? launch.config.plans[tier] : null;
             return (
               <article key={plan.planId} className={`pr-card${plan.recommended ? " is-rec" : ""}`} aria-labelledby={`plan-${plan.planId}`}>
                 {plan.recommended ? <span className="pr-badge">Recommended</span> : null}
                 <h3 id={`plan-${plan.planId}`}>{plan.planName}</h3>
                 <p className="pr-tag">{plan.tagline}</p>
-                <Price q={q} period={period} />
-                {q.launchApplied ? <p className="pr-note">{FOUNDERS_CAMPAIGN.label} for your first {periodLabel(period)}; then {inr(q.regular)} / {periodLabel(period)}.</p> : null}
+                {lp ? (
+                  <div className="pr-trial" aria-label={`Launch offer: ₹${lp.today} for ${lp.trialDays} days`}>
+                    <span className="pr-trial-tag">Launch offer</span>
+                    <div className="pr-price">
+                      <b>₹{lp.today}</b>
+                      <span>for {lp.trialDays} days</span>
+                    </div>
+                    <ol className="pr-steps">
+                      <li><b>Today</b> ₹{lp.today} · {lp.trialDays}-day trial</li>
+                      <li><b>Day {lp.trialDays}</b> {inr(lp.firstMonth)} for your first month <s>{inr(lp.thenMonthly)}</s></li>
+                      <li><b>Then</b> {inr(lp.thenMonthly)} / month, only after you approve it in one tap</li>
+                    </ol>
+                  </div>
+                ) : (
+                  <Price q={q} period={period} />
+                )}
+                {!lp && q.launchApplied ? <p className="pr-note">{FOUNDERS_CAMPAIGN.label} for your first {periodLabel(period)}; then {inr(q.regular)} / {periodLabel(period)}.</p> : null}
                 <ul className="pr-feats">
                   {PLAN_FEATURES.map((f) => {
                     const v = f.values[plan.planId];
@@ -128,7 +156,18 @@ export function PricingPage() {
                     );
                   })}
                 </ul>
-                {mine ? <p className="pr-current">Your current plan</p> : cta(plan.planId + period, { productId: plan.planId, billingPeriod: period })}
+                {mine ? (
+                  <p className="pr-current">Your current plan</p>
+                ) : lp && tier ? (
+                  <>
+                    <button type="button" className="pr-buy" disabled={!!launch.pending || !!pending || busy} aria-busy={launch.pending === tier} onClick={() => launch.start(tier)}>
+                      {launch.pending === tier ? "Opening checkout…" : `Start for ₹${lp.today}`}
+                    </button>
+                    <p className="pr-trial-fine">UPI Autopay or card. Cancel anytime from My Subscription.</p>
+                  </>
+                ) : (
+                  cta(plan.planId + period, { productId: plan.planId, billingPeriod: period })
+                )}
               </article>
             );
           })}

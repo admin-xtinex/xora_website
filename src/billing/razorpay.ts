@@ -94,3 +94,48 @@ export async function openRazorpayCheckout(opts: {
     rzp.open();
   });
 }
+
+export type RazorpaySubscriptionSuccess = {
+  razorpay_payment_id: string;
+  razorpay_subscription_id: string;
+  razorpay_signature: string;
+};
+
+/** Razorpay Checkout for a subscription (the launch offer's ₹1 trial, or approving the monthly renewal). */
+export async function openRazorpaySubscriptionCheckout(opts: {
+  keyId: string;
+  subscriptionId: string;
+  productName: string;
+  prefill?: { name?: string; email?: string };
+}): Promise<RazorpaySubscriptionSuccess> {
+  const Razorpay = await loadRazorpayScript();
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const rzp = new Razorpay({
+      key: opts.keyId,
+      subscription_id: opts.subscriptionId,
+      name: "XORA by XTINEX",
+      description: opts.productName,
+      prefill: opts.prefill,
+      theme: { color: "#00c8ff" },
+      handler: (response: RazorpaySubscriptionSuccess) => {
+        if (settled) return;
+        settled = true;
+        resolve(response);
+      },
+      modal: {
+        ondismiss: () => {
+          if (settled) return;
+          settled = true;
+          reject(new CheckoutCancelledError());
+        },
+      },
+    });
+    rzp.on("payment.failed", (resp) => {
+      if (settled) return;
+      settled = true;
+      reject(new Error(resp?.error?.description || "Payment failed. Please try again."));
+    });
+    rzp.open();
+  });
+}

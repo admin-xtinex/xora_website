@@ -32,14 +32,19 @@ export function getDb() {
 }
 
 export async function verifyRequestUser(request) {
-  const header = request.headers.get("authorization") || "";
-  const match = /^Bearer\s+(.+)$/i.exec(header);
-  if (!match) return null;
-  ensureFirebaseAdmin();
-  const decoded = await getAuth().verifyIdToken(match[1]);
-  return {
-    uid: decoded.uid,
-    email: (decoded.email || "").toLowerCase(),
-    name: decoded.name || (decoded.email || "").split("@")[0] || "Learner",
-  };
+  // Azure Static Web Apps rewrites/injects the standard Authorization header when proxying to managed
+  // functions, so clients send the Firebase ID token in X-Firebase-Auth.
+  const token = (request.headers.get("x-firebase-auth") || "").trim();
+  if (!token) return null;
+  try {
+    ensureFirebaseAdmin();
+    const decoded = await getAuth().verifyIdToken(token);
+    return {
+      uid: decoded.uid,
+      email: (decoded.email || "").toLowerCase(),
+      name: decoded.name || (decoded.email || "").split("@")[0] || "Learner",
+    };
+  } catch {
+    return null;
+  }
 }

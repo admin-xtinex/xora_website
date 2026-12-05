@@ -168,7 +168,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
         if (!token) throw new Error("Sign in again to continue.");
         const res = await fetch("/api/subscription/action", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          headers: { "Content-Type": "application/json", "X-Firebase-Auth": token },
           body: JSON.stringify({ action, productId: req?.productId, billingPeriod: req?.billingPeriod }),
         });
         const data = (await res.json().catch(() => ({}))) as { message?: string; outcome?: string };
@@ -220,7 +220,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
         if (!token) throw new Error("Sign in again to continue.");
         const orderRes = await fetch("/api/create-order", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          headers: { "Content-Type": "application/json", "X-Firebase-Auth": token },
           body: JSON.stringify(req),
         });
         const orderData = (await orderRes.json().catch(() => ({}))) as {
@@ -238,7 +238,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
           if (orderData.outcome === "use_action" && orderData.action) {
             const actRes = await fetch("/api/subscription/action", {
               method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+              headers: { "Content-Type": "application/json", "X-Firebase-Auth": token },
               body: JSON.stringify({ action: orderData.action, productId: req.productId, billingPeriod: req.billingPeriod }),
             });
             const actData = (await actRes.json().catch(() => ({}))) as { message?: string };
@@ -266,7 +266,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
         });
         const verifyRes = await fetch("/api/verify-payment", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          headers: { "Content-Type": "application/json", "X-Firebase-Auth": token },
           body: JSON.stringify(payment),
         });
         const verifyData = (await verifyRes.json().catch(() => ({}))) as { ok?: boolean; message?: string };

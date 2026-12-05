@@ -98,3 +98,70 @@ export function launchSchedule(plan, cfg = LAUNCH) {
     text: `${r(cfg.upfront.amountPaise / 100)} today for ${trialDaysOf(plan, cfg)} days, then ${r(plan.launchINR)} for your first month. To continue after that, approve ${r(plan.regularINR)}/month in one tap. Cancel anytime.`,
   };
 }
+
+const addMonth = (ms) => {
+  const d = new Date(ms);
+  d.setMonth(d.getMonth() + 1);
+  return d.getTime();
+};
+
+/**
+ * The site-wide entitlement for a paid launch (₹1) or renewal subscription, so My Subscription, Pricing and the
+ * dashboard all see the plan. Launch: access through the trial and the launch month. Renewal: through its first cycle
+ * (subscription.charged webhooks extend it).
+ * beforeState: normalizeState(entitlements/{uid}). sub: Razorpay subscription entity. Returns the next entitlements doc.
+ */
+export function buildLaunchEntitlementDoc({ record, sub, paymentId, plan, beforeState, now = Date.now() }) {
+  const renewal = record.kind === "renewal";
+  const startMs = (sub?.start_at || sub?.charge_at || 0) * 1000 || record.startAt || now;
+  const currentEnd = sub?.current_end ? sub.current_end * 1000 : 0;
+  const expiresAt = Math.max(currentEnd, addMonth(startMs));
+  const app = {
+    activationSource: "payment",
+    paymentStatus: "paid",
+    amountCollected: renewal ? 0 : LAUNCH.upfront.amountPaise / 100,
+    isRealPurchase: true,
+    provider: "razorpay",
+    providerOrderId: record.subscriptionId,
+    providerPaymentId: paymentId || null,
+    subscriptionId: record.subscriptionId,
+    planId: record.tier,
+    billingPeriod: "monthly",
+    status: "active",
+    activatedAt: beforeState.app?.subscriptionId === record.subscriptionId ? beforeState.app.activatedAt : now,
+    expiresAt,
+    regularPriceINR: plan.regularINR,
+    displayedOfferPriceINR: renewal ? plan.regularINR : plan.launchINR,
+    campaignId: renewal ? null : "launch-1rs",
+    viaBundle: false,
+    scheduledChange: null,
+    cancelAtPeriodEnd: false,
+    launch: {
+      kind: record.kind,
+      trialEndsAt: renewal ? null : startMs,
+      firstMonthEndsAt: renewal ? null : addMonth(startMs),
+      regularFrom: renewal ? startMs : addMonth(startMs),
+    },
+  };
+  return {
+    uid: record.uid,
+    app,
+    course: beforeState.course,
+    launchUsed: { ...beforeState.launchUsed, app: true },
+    paidLaunchUsed: { ...beforeState.paidLaunchUsed, app: true },
+    version: (beforeState.version || 0) + 1,
+    updatedAt: now,
+  };
+}
+
+/** How a Razorpay subscription webhook changes the entitlement (null = no change). */
+export function launchWebhookChange({ event, sub, app, now = Date.now() }) {
+  if (!app || app.subscriptionId !== sub?.id) return null;
+  if (event === "subscription.charged") {
+    const end = sub.current_end ? sub.current_end * 1000 : 0;
+    return end > app.expiresAt ? { ...app, expiresAt: end, status: "active" } : null;
+  }
+  if (event === "subscription.cancelled") return { ...app, cancelAtPeriodEnd: true };
+  if (event === "subscription.halted") return { ...app, status: "expired", expiresAt: Math.min(app.expiresAt, now) };
+  return null;
+}

@@ -26,6 +26,7 @@ import { CourseGate } from "./billing/CourseGate";
 
 const PricingPage = lazy(() => import("./billing/PricingPage").then((m) => ({ default: m.PricingPage })));
 const AccountPage = lazy(() => import("./billing/AccountPage").then((m) => ({ default: m.AccountPage })));
+const DashboardPage = lazy(() => import("./dashboard/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 
 const AdminPage = lazy(() => import("./admin/AdminPage").then((m) => ({ default: m.AdminPage })));
 const loading = <p role="status" style={{ minHeight: "100vh", margin: 0, display: "grid", placeItems: "center", color: "#b4bccb" }}>Loading…</p>;
@@ -40,6 +41,7 @@ const TITLES: Record<string, string> = {
   "/course": "Futures Edge Course | XORA by XTINEX",
   "/pricing": "Pricing | XORA by XTINEX",
   "/account/subscription": "My Subscription | XORA",
+  "/dashboard": "Dashboard | XORA",
   "/privacy": "Privacy Policy | XORA by XTINEX",
   "/terms": "Terms of Service | XORA by XTINEX",
   "/account-deletion": "Delete your XORA account | XORA by XTINEX",
@@ -49,7 +51,7 @@ const TITLES: Record<string, string> = {
   "404": "Page not found | XORA",
 };
 
-const SITE_PAGES = ["/", "/course", "/pricing", "/account/subscription", "/privacy", "/terms", "/account-deletion", "/refund", "/contact", TESTING_PATH];
+const SITE_PAGES = ["/", "/course", "/pricing", "/dashboard", "/account/subscription", "/privacy", "/terms", "/account-deletion", "/refund", "/contact", TESTING_PATH];
 
 function HomePage() {
   return (
@@ -133,9 +135,9 @@ function SitePages({ path }: { path: string }) {
       <div className="ambient" aria-hidden />
       <Header />
       <main id="main" key={page === "/test" ? "/" : page}>
-        {page === "/course" ? <CoursePage /> : page === "/pricing" || page === "/account/subscription" ? (
+        {page === "/course" ? <CoursePage /> : page === "/pricing" || page === "/account/subscription" || page === "/dashboard" ? (
           <Suspense fallback={<p role="status" className="container" style={{ padding: "140px 0" }}>Loading…</p>}>
-            {page === "/pricing" ? <PricingPage /> : <AccountPage />}
+            {page === "/pricing" ? <PricingPage /> : page === "/dashboard" ? <DashboardPage /> : <AccountPage />}
           </Suspense>
         ) : page === "/privacy" ? <LegalPage doc={PRIVACY} /> : page === "/terms" ? <LegalPage doc={TERMS} /> : page === "/account-deletion" ? <LegalPage doc={ACCOUNT_DELETION} /> : page === "/refund" ? <LegalPage doc={REFUND} /> : page === "/contact" ? <ContactPage /> : page === "404" ? <NotFoundPage /> : <HomePage />}
         <TestAppDialog />

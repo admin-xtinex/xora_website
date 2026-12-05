@@ -194,7 +194,7 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
   );
 
   const buy = useCallback<Value["buy"]>(
-    async (req, after = "/account/subscription") => {
+    async (req, after = "/dashboard") => {
       if (enabled && !user) {
         savePending(req, after);
         navigate("/signin?next=" + encodeURIComponent(after));

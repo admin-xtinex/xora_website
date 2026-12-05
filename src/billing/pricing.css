@@ -98,7 +98,7 @@
 .pr-risk p { margin: 0; color: #f5e6c4; line-height: 1.6; font-size: 15px; }
 
 /* My Subscription */
-.acc { padding: clamp(96px, 14vw, 130px) 0 80px; }
+.acc { padding-block: clamp(96px, 14vw, 130px) 80px; }
 .acc-inner { max-width: 880px; display: grid; gap: 20px; }
 .acc h1 { margin: 0; font: 700 clamp(28px, 5vw, 42px)/1.1 "Outfit", "Manrope", system-ui, sans-serif; }
 .acc-who { margin: 4px 0 0; color: var(--color-muted); }

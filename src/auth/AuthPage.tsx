@@ -6,11 +6,11 @@ import "./auth.css";
 
 type Mode = "signin" | "signup" | "reset";
 
-// Where to go after signing in: ?next=/learn/futures-edge/t05, only paths on this site.
-function nextPath() {
+// Where to go after signing in: ?next=/learn/futures-edge/t05, only paths on this site; otherwise the dashboard.
+export function nextPath() {
   const n = new URLSearchParams(location.search).get("next") || "";
   // Same-site paths only: "//host" and "/\\host" would leave the site.
-  return n.startsWith("/") && !n.startsWith("//") && !n.includes("\\") ? n : "/learn/futures-edge";
+  return n.startsWith("/") && !n.startsWith("//") && !n.includes("\\") ? n : "/dashboard";
 }
 
 const MESSAGES: Record<string, string> = {

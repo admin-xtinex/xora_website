@@ -7,14 +7,17 @@
 import { app } from "@azure/functions";
 import Razorpay from "razorpay";
 import { getDb, verifyRequestUser } from "../lib/firebase.mjs";
+import { normalizeState } from "../lib/entitlements.mjs";
 import {
   LAUNCH,
   TIERS,
+  buildLaunchEntitlementDoc,
   buildRenewalParams,
   buildSubscriptionParams,
   launchAvailability,
   launchEndsAtFrom,
   launchSchedule,
+  launchWebhookChange,
   resolveLaunchRequest,
   verifySubscriptionSignature,
 } from "../lib/launchTrial.mjs";
@@ -32,6 +35,46 @@ const rzpError = (e, fallback) => e?.error?.description || e?.message || fallbac
 // A launch subscription the customer has paid ₹1 for (or that is running / finished) counts as "offer used".
 const USED = new Set(["authenticated", "active", "pending", "completed", "halted"]);
 const COLL = "launchSubscriptions";
+
+/** Record a paid launch / renewal subscription as the user's plan (entitlements/{uid}), in one transaction. */
+async function grantLaunchEntitlement(db, record, sub, paymentId) {
+  const plan = LAUNCH.plans[record.tier];
+  if (!plan) return;
+  const entRef = db.collection("entitlements").doc(record.uid);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(entRef);
+    const beforeState = normalizeState(snap.data());
+    // Never replace a different, still-running paid plan with an older launch record.
+    const cur = beforeState.app;
+    if (cur && cur.isRealPurchase && cur.subscriptionId !== record.subscriptionId && cur.expiresAt > Date.now() && record.kind === "launch" && cur.launch?.kind === "renewal") return;
+    tx.set(entRef, buildLaunchEntitlementDoc({ record, sub, paymentId, plan, beforeState }));
+  });
+}
+
+/** Razorpay subscription.* webhook for launch / renewal subscriptions. Called from the payments webhook. */
+export async function handleLaunchWebhook(db, payload) {
+  const event = payload?.event || "";
+  const sub = payload?.payload?.subscription?.entity;
+  if (!event.startsWith("subscription.") || !sub?.id) return false;
+  const ref = db.collection(COLL).doc(sub.id);
+  const snap = await ref.get();
+  if (!snap.exists) return false;
+  const record = snap.data();
+  await ref.update({ status: sub.status, chargeAt: (sub.charge_at || 0) * 1000 || null, updatedAt: Date.now() });
+  const paymentId = payload?.payload?.payment?.entity?.id || null;
+  if (event === "subscription.authenticated" || event === "subscription.activated") {
+    await grantLaunchEntitlement(db, record, sub, paymentId);
+    return true;
+  }
+  const entRef = db.collection("entitlements").doc(record.uid);
+  await db.runTransaction(async (tx) => {
+    const e = await tx.get(entRef);
+    const state = normalizeState(e.data());
+    const next = launchWebhookChange({ event, sub, app: state.app });
+    if (next) tx.set(entRef, { ...state, uid: record.uid, app: next, version: state.version + 1, updatedAt: Date.now() });
+  });
+  return true;
+}
 
 app.http("launch-config", {
   methods: ["GET"],
@@ -123,6 +166,7 @@ app.http("launch-verify", {
 
       const sub = await client().subscriptions.fetch(subscriptionId);
       await ref.update({ status: sub.status, authPaymentId: paymentId, chargeAt: (sub.charge_at || 0) * 1000 || null, updatedAt: Date.now() });
+      if (USED.has(sub.status)) await grantLaunchEntitlement(db, { ...snap.data(), uid: user.uid }, sub, paymentId);
       return json(200, { ok: true, kind: snap.data().kind, status: sub.status, chargeAt: (sub.charge_at || 0) * 1000 || null });
     } catch (err) {
       return json(500, { message: err instanceof Error ? err.message : "Could not confirm the payment." });
@@ -205,7 +249,19 @@ app.http("launch-mine", {
     try {
       const user = await verifyRequestUser(request);
       if (!user) return json(401, { message: "Sign in to continue." });
-      const snap = await getDb().collection(COLL).where("uid", "==", user.uid).get();
+      const db = getDb();
+      const snap = await db.collection(COLL).where("uid", "==", user.uid).get();
+      // Self-heal: a paid launch / renewal that is not yet the user's plan (missed verify or webhook).
+      try {
+        const paid = snap.docs.map((d) => d.data()).filter((r) => USED.has(r.status)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
+        if (paid) {
+          const ent = normalizeState((await db.collection("entitlements").doc(user.uid).get()).data());
+          if (ent.app?.subscriptionId !== paid.subscriptionId && !(ent.app?.launch?.kind === "renewal" && paid.kind === "launch")) {
+            const sub = await client().subscriptions.fetch(paid.subscriptionId);
+            if (USED.has(sub.status)) await grantLaunchEntitlement(db, paid, sub, paid.authPaymentId || null);
+          }
+        }
+      } catch { /* the list below still loads */ }
       const items = snap.docs
         .map((d) => d.data())
         // Links created but never paid are noise for the customer.

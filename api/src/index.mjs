@@ -3,7 +3,7 @@ import { getDb, verifyRequestUser } from "../lib/firebase.mjs";
 import { createRazorpayOrder, verifyCheckoutSignature, verifyWebhookSignature } from "../lib/razorpay.mjs";
 import { fulfillPaidOrder, normalizeState, runSubscriptionAction, validateCheckoutRequest } from "../lib/entitlements.mjs";
 import { joinTesters, testersConfig } from "../lib/testers.mjs";
-import "./launch.mjs"; // XORA launch offer endpoints (/api/launch/*)
+import { handleLaunchWebhook } from "./launch.mjs"; // XORA launch offer endpoints (/api/launch/*)
 
 const json = (status, body) => ({
   status,
@@ -143,9 +143,17 @@ app.http("payments-webhook", {
       const paymentId = paymentEntity?.id;
       const amountPaise = paymentEntity?.amount ?? orderEntity?.amount_paid ?? orderEntity?.amount;
 
-      if ((event === "payment.captured" || event === "order.paid") && orderId && paymentId) {
+      if (typeof event === "string" && event.startsWith("subscription.")) {
+        await handleLaunchWebhook(getDb(), payload);
+      } else if ((event === "payment.captured" || event === "order.paid") && orderId && paymentId) {
         const db = getDb();
-        await fulfillPaidOrder({ db, orderId, paymentId, amountPaise });
+        try {
+          await fulfillPaidOrder({ db, orderId, paymentId, amountPaise });
+        } catch (e) {
+          // Subscription charges (launch offer) also send payment.captured / order.paid for Razorpay's own invoice
+          // orders, which are not one-time orders of ours: acknowledge them instead of failing the webhook.
+          if (e?.status !== 404) throw e;
+        }
       } else if (event === "payment.failed" && orderId) {
         const db = getDb();
         const ref = db.collection("paymentOrders").doc(orderId);

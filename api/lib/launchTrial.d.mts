@@ -47,3 +47,12 @@ export function launchSchedule(plan: LaunchPlan, cfg?: LaunchConfig): {
   thenMonthly: number;
   text: string;
 };
+export function buildLaunchEntitlementDoc(opts: {
+  record: { subscriptionId: string; uid: string; tier: string; kind: "launch" | "renewal"; startAt?: number | null };
+  sub: Record<string, any> | null;
+  paymentId?: string | null;
+  plan: LaunchPlan;
+  beforeState: { app: any; course: any; launchUsed: { app: boolean; course: boolean }; paidLaunchUsed: { app: boolean; course: boolean }; version: number };
+  now?: number;
+}): Record<string, any>;
+export function launchWebhookChange(opts: { event: string; sub: Record<string, any>; app: Record<string, any> | null; now?: number }): Record<string, any> | null;

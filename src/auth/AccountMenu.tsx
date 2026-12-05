@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CreditCard, LogIn, LogOut, Shield, UserRound } from "lucide-react";
+import { CreditCard, LogIn, LogOut, Shield, UserRound, LayoutDashboard } from "lucide-react";
 import { linkClick, navigate } from "@/lib/router";
 import { useAuth } from "./AuthProvider";
 import "./auth.css";
@@ -11,6 +11,7 @@ export function AccountLinks({ onNavigate }: { onNavigate?: () => void }) {
   if (!user) return <a href="/signin" onClick={linkClick("/signin", onNavigate)}>Sign in</a>;
   return (
     <>
+      <a href="/dashboard" onClick={linkClick("/dashboard", onNavigate)}>Dashboard</a>
       <a href="/account/subscription" onClick={linkClick("/account/subscription", onNavigate)}>My Subscription</a>
       {isAdmin ? <a href="/admin" onClick={linkClick("/admin", onNavigate)}>Admin</a> : null}
       <a
@@ -66,6 +67,9 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           <p className="acct-who">
             <UserRound size={14} aria-hidden /> {user.email}
           </p>
+          <a role="menuitem" href="/dashboard" onClick={linkClick("/dashboard", () => setOpen(false))}>
+            <LayoutDashboard size={16} aria-hidden /> Dashboard
+          </a>
           <a role="menuitem" href="/account/subscription" onClick={linkClick("/account/subscription", () => setOpen(false))}>
             <CreditCard size={16} aria-hidden /> My Subscription
           </a>

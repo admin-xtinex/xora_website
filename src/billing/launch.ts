@@ -9,7 +9,7 @@ import { CheckoutCancelledError, openRazorpaySubscriptionCheckout } from "./razo
 import { useEntitlements } from "./EntitlementProvider";
 
 export type LaunchTier = "starter" | "trader" | "pro";
-export type LaunchPlanInfo = { name: string; today: number; trialDays: number; firstMonth: number; thenMonthly: number; text: string };
+export type LaunchPlanInfo = { name: string; today: number; trialDays: number; firstMonth: number; thenMonthly: number; wasMonthly?: number; text: string };
 export type LaunchConfig = { enabled: boolean; mode: string; available: Record<LaunchTier, boolean>; plans: Record<LaunchTier, LaunchPlanInfo> };
 export type LaunchRecord = {
   subscriptionId: string;
@@ -38,9 +38,22 @@ export function launchDates(trialDays: number, now = Date.now()) {
   return { firstMonthOn: firstMonth.getTime(), regularFrom: regular.getTime() };
 }
 
-/** The customer's launch offer (most recent first), if any. */
+/** Plans whose ₹1 trial this customer has already used (the trial is once per plan: Starter and Trader each). */
+export function trialUsedTiers(records: LaunchRecord[] | null) {
+  return new Set((records ?? []).filter((r) => r.kind === "launch" && USED_STATUSES.has(r.status)).map((r) => r.tier));
+}
+
+/** True when the customer has used the ₹1 trial on any plan (kept for older callers). */
 export function launchUsed(records: LaunchRecord[] | null) {
-  return Boolean(records?.some((r) => r.kind === "launch" && USED_STATUSES.has(r.status)));
+  return trialUsedTiers(records).size > 0;
+}
+
+/** What a plan card shows: the ₹1 trial (Starter, Trader), the monthly launch price (Pro), or nothing (offer not available / trial used). */
+export function launchCardFor(config: LaunchConfig | null, tier: LaunchTier, usedTiers: Set<string>): (LaunchPlanInfo & { kind: "trial" | "monthly" }) | null {
+  if (!config?.available[tier]) return null;
+  const p = config.plans[tier];
+  if (p.trialDays > 0) return usedTiers.has(tier) ? null : { ...p, kind: "trial" };
+  return { ...p, kind: "monthly" };
 }
 
 async function postJson<T>(url: string, token: string, body: unknown): Promise<T> {
@@ -132,9 +145,11 @@ export function useLaunchOffer() {
         const ok = await postJson<{ chargeAt: number | null }>("/api/launch/verify", t, paid);
         const plan = config?.plans[tier];
         showToast(
-          plan
-            ? `Your 3-day trial has started. ${"₹" + plan.firstMonth.toLocaleString("en-IN")} for your first month will be charged on ${fmtDate(ok.chargeAt)}.`
-            : "Your 3-day trial has started.",
+          plan && plan.trialDays > 0
+            ? `Your ${plan.trialDays}-day trial has started. ${"₹" + plan.firstMonth.toLocaleString("en-IN")} for your first month will be charged on ${fmtDate(ok.chargeAt)}.`
+            : plan
+              ? `${plan.name} is active. ${"₹" + plan.thenMonthly.toLocaleString("en-IN")} renews every month.`
+              : "Your plan is active.",
           "ok",
         );
         setTick((n) => n + 1);
@@ -182,5 +197,7 @@ export function useLaunchOffer() {
     [pending, token, user],
   );
 
-  return { on, config, mine, used: launchUsed(mine), pending, start, renew, reload: () => setTick((n) => n + 1) };
+  const usedTiers = trialUsedTiers(mine);
+  const anyTrial = !!config && (["starter", "trader", "pro"] as LaunchTier[]).some((t) => launchCardFor(config, t, usedTiers)?.kind === "trial");
+  return { on, config, mine, used: launchUsed(mine), usedTiers, anyTrial, pending, start, renew, reload: () => setTick((n) => n + 1) };
 }

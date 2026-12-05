@@ -14,6 +14,7 @@ import {
   buildLaunchEntitlementDoc,
   buildRenewalParams,
   buildSubscriptionParams,
+  hasTrial,
   launchAvailability,
   launchEndsAtFrom,
   launchSchedule,
@@ -35,6 +36,34 @@ const rzpError = (e, fallback) => e?.error?.description || e?.message || fallbac
 // A launch subscription the customer has paid ₹1 for (or that is running / finished) counts as "offer used".
 const USED = new Set(["authenticated", "active", "pending", "completed", "halted"]);
 const COLL = "launchSubscriptions";
+
+const LIVE_SUB = new Set(["authenticated", "active", "pending"]);
+
+/**
+ * One plan at a time: once a new launch subscription is paid, cancel the user's other running ones so nobody is
+ * charged twice (e.g. a Starter trial, then a Trader trial). A trial not yet charged ("authenticated") ends now;
+ * a paid month ("active") runs to the end of its cycle.
+ */
+async function cancelOtherLaunchSubs(db, uid, keepId) {
+  const snap = await db.collection(COLL).where("uid", "==", uid).get();
+  const others = snap.docs.map((d) => d.data()).filter((r) => r.subscriptionId !== keepId && LIVE_SUB.has(r.status));
+  if (!others.length) return;
+  const rz = client();
+  await Promise.all(others.map(async (r) => {
+    try {
+      const atCycleEnd = r.status === "active";
+      const sub = await rz.subscriptions.cancel(r.subscriptionId, atCycleEnd);
+      await db.collection(COLL).doc(r.subscriptionId).update({
+        status: sub?.status || (atCycleEnd ? r.status : "cancelled"),
+        replacedBy: keepId,
+        cancelAtCycleEnd: atCycleEnd,
+        updatedAt: Date.now(),
+      });
+    } catch (e) {
+      console.error("[launch] could not cancel replaced subscription", r.subscriptionId, e?.error?.description || e?.message);
+    }
+  }));
+}
 
 /** Record a paid launch / renewal subscription as the user's plan (entitlements/{uid}), in one transaction. */
 async function grantLaunchEntitlement(db, record, sub, paymentId) {
@@ -64,6 +93,7 @@ export async function handleLaunchWebhook(db, payload) {
   const paymentId = payload?.payload?.payment?.entity?.id || null;
   if (event === "subscription.authenticated" || event === "subscription.activated") {
     await grantLaunchEntitlement(db, record, sub, paymentId);
+    if (record.kind !== "renewal") await cancelOtherLaunchSubs(db, record.uid, record.subscriptionId);
     return true;
   }
   const entRef = db.collection("entitlements").doc(record.uid);
@@ -102,11 +132,15 @@ app.http("launch-create-subscription", {
       const pick = resolveLaunchRequest({ tier: body?.tier, keyId });
       if (!pick.ok) return json(pick.status, { message: pick.message });
 
-      // One launch offer per account.
+      // ₹1 trial: once per plan (Starter and Trader each). Pro (no trial): not while a Pro subscription is running.
       const db = getDb();
-      const mine = await db.collection(COLL).where("uid", "==", user.uid).get();
-      if (mine.docs.some((d) => d.data().kind !== "renewal" && USED.has(d.data().status))) {
-        return json(409, { message: "You have already used the launch offer on this account." });
+      const mine = (await db.collection(COLL).where("uid", "==", user.uid).get()).docs.map((d) => d.data());
+      const sameTier = mine.filter((r) => r.kind !== "renewal" && r.tier === body.tier);
+      if (hasTrial(pick.plan) && sameTier.some((r) => USED.has(r.status))) {
+        return json(409, { message: `You have already used the ₹1 trial for ${pick.plan.name}.` });
+      }
+      if (!hasTrial(pick.plan) && sameTier.some((r) => LIVE_SUB.has(r.status))) {
+        return json(409, { message: `You already have ${pick.plan.name}.` });
       }
 
       const params = buildSubscriptionParams({ tier: body.tier, uid: user.uid, plan: pick.plan });
@@ -126,7 +160,7 @@ app.http("launch-create-subscription", {
         tier: body.tier,
         planId: pick.plan.launchPlanId,
         status: sub.status || "created",
-        startAt: params.start_at * 1000,
+        startAt: params.start_at ? params.start_at * 1000 : now,
         createdAt: now,
         updatedAt: now,
       });
@@ -166,7 +200,10 @@ app.http("launch-verify", {
 
       const sub = await client().subscriptions.fetch(subscriptionId);
       await ref.update({ status: sub.status, authPaymentId: paymentId, chargeAt: (sub.charge_at || 0) * 1000 || null, updatedAt: Date.now() });
-      if (USED.has(sub.status)) await grantLaunchEntitlement(db, { ...snap.data(), uid: user.uid }, sub, paymentId);
+      if (USED.has(sub.status)) {
+        await grantLaunchEntitlement(db, { ...snap.data(), uid: user.uid }, sub, paymentId);
+        if (snap.data().kind !== "renewal") await cancelOtherLaunchSubs(db, user.uid, subscriptionId);
+      }
       return json(200, { ok: true, kind: snap.data().kind, status: sub.status, chargeAt: (sub.charge_at || 0) * 1000 || null });
     } catch (err) {
       return json(500, { message: err instanceof Error ? err.message : "Could not confirm the payment." });
@@ -193,6 +230,7 @@ app.http("launch-renew", {
       const launch = snap.data();
       const pick = resolveLaunchRequest({ tier: launch.tier, keyId });
       if (!pick.ok) return json(pick.status, { message: pick.message });
+      if (!hasTrial(pick.plan)) return json(409, { message: `${pick.plan.name} renews every month on its own.` });
 
       // Reuse a renewal that is already waiting or approved.
       if (launch.renewalSubscriptionId) {

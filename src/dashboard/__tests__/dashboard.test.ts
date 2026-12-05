@@ -60,3 +60,14 @@ describe("launch subscription → the user's plan", () => {
     expect(launchWebhookChange({ event: "subscription.charged", sub: { id: "sub_other" }, app, now })).toBeNull();
   });
 });
+
+describe("Pro (no trial) → the user's plan", () => {
+  it("is recorded as ₹8,999 monthly with no trial dates", () => {
+    const now = Date.UTC(2026, 11, 5, 9, 0, 0);
+    const record = { subscriptionId: "sub_pro", uid: "u1", tier: "pro", kind: "launch" as const, startAt: now };
+    const doc = buildLaunchEntitlementDoc({ record, sub: { id: "sub_pro", start_at: now / 1000, current_end: (now + 31 * DAY) / 1000 }, paymentId: "pay_1", plan: LAUNCH.plans.pro, beforeState: EMPTY, now });
+    expect(doc.app).toMatchObject({ planId: "pro", displayedOfferPriceINR: 8999, regularPriceINR: 19999, campaignId: "launch-monthly", amountCollected: 8999 });
+    expect(doc.app.launch).toEqual({ kind: "monthly", trialEndsAt: null, firstMonthEndsAt: null, regularFrom: null });
+    expect(doc.app.expiresAt).toBe(now + 31 * DAY);
+  });
+});

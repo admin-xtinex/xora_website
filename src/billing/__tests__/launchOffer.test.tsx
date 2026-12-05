@@ -8,7 +8,7 @@ vi.mock("../catalog", async (orig) => ({ ...(await orig<typeof import("../catalo
 import { AuthProvider } from "@/auth/AuthProvider";
 import { EntitlementProvider } from "../EntitlementProvider";
 import { PricingPage } from "../PricingPage";
-import { fmtDate, launchDates, launchUsed, type LaunchRecord } from "../launch";
+import { fmtDate, launchCardFor, launchDates, launchUsed, trialUsedTiers, type LaunchConfig, type LaunchRecord } from "../launch";
 
 const CONFIG = {
   enabled: true,
@@ -17,7 +17,7 @@ const CONFIG = {
   plans: {
     starter: { name: "XORA Starter", today: 1, trialDays: 7, firstMonth: 999, thenMonthly: 2999, text: "" },
     trader: { name: "XORA Trader", today: 1, trialDays: 7, firstMonth: 3999, thenMonthly: 7999, text: "" },
-    pro: { name: "XORA Pro", today: 1, trialDays: 3, firstMonth: 8999, thenMonthly: 19999, text: "" },
+    pro: { name: "XORA Pro", today: 8999, trialDays: 0, firstMonth: 8999, thenMonthly: 8999, wasMonthly: 19999, text: "" },
   },
 };
 
@@ -45,20 +45,25 @@ describe("launch offer on the pricing page", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows ₹1 for 7 days (Starter, Trader) or 3 days (Pro) and the full schedule on every plan", async () => {
+  it("₹1 for 7 days on Starter and Trader; Pro shows only ₹8,999 / month", async () => {
     renderPricing();
-    const buttons = await screen.findAllByRole("button", { name: "Start for ₹1" });
-    expect(buttons).toHaveLength(3);
-    expect(screen.getByText(/7 days on Starter and Trader, 3 days on Pro/)).toBeTruthy();
-    for (const [name, days, first, regular] of [["XORA Starter", "7", "₹999", "₹2,999"], ["XORA Trader", "7", "₹3,999", "₹7,999"], ["XORA Pro", "3", "₹8,999", "₹19,999"]]) {
+    expect(await screen.findAllByRole("button", { name: "Start for ₹1" })).toHaveLength(2);
+    expect(screen.getByText(/Try XORA Starter or XORA Trader for ₹1 for 7 days/)).toBeTruthy();
+    for (const [name, first, regular] of [["XORA Starter", "₹999", "₹2,999"], ["XORA Trader", "₹3,999", "₹7,999"]]) {
       const card = screen.getByRole("heading", { name }).closest("article") as HTMLElement;
-      expect(within(card).getByText(`for ${days} days`)).toBeTruthy();
-      const d = launchDates(Number(days));
+      expect(within(card).getByText("for 7 days")).toBeTruthy();
+      const d = launchDates(7);
       expect(within(card).getByText(`From ${fmtDate(d.firstMonthOn)}`)).toBeTruthy();
       expect(within(card).getByText(`From ${fmtDate(d.regularFrom)}`)).toBeTruthy();
       expect(within(card).getByText(/for your first month/).textContent).toContain(first);
       expect(within(card).getByText(/once you confirm/).textContent).toContain(regular);
     }
+    const pro = screen.getByRole("heading", { name: "XORA Pro" }).closest("article") as HTMLElement;
+    expect(within(pro).getByText("₹8,999")).toBeTruthy();
+    expect(within(pro).getByText("₹19,999")).toBeTruthy();
+    expect(within(pro).getByRole("button", { name: "Subscribe" })).toBeTruthy();
+    // Nothing else about Pro's price: no trial, no first-month note, no ₹1.
+    expect(within(pro).queryByText(/for 3 days|₹1\b|first month|Founders/)).toBeNull();
   });
 
   it("keeps the normal Buy Now when the offer is unavailable", async () => {
@@ -76,6 +81,21 @@ describe("launchDates", () => {
     expect(fmtDate(launchDates(3, now).regularFrom)).toBe(fmtDate(new Date(2027, 0, 8, 10, 0).getTime()));
     expect(fmtDate(launchDates(7, now).firstMonthOn)).toBe(fmtDate(new Date(2026, 11, 12, 10, 0).getTime()));
     expect(fmtDate(launchDates(7, now).regularFrom)).toBe(fmtDate(new Date(2027, 0, 12, 10, 0).getTime()));
+  });
+});
+
+describe("₹1 trial once per plan", () => {
+  const rec = (tier: LaunchRecord["tier"], status: string): LaunchRecord => ({
+    subscriptionId: `sub_${tier}`, kind: "launch", tier, status, startAt: null, chargeAt: null, renewalSubscriptionId: null, createdAt: 1,
+  });
+  it("a used Starter trial still leaves the Trader trial open", () => {
+    const used = trialUsedTiers([rec("starter", "authenticated")]);
+    expect(launchCardFor(CONFIG as LaunchConfig, "starter", used)).toBeNull();
+    expect(launchCardFor(CONFIG as LaunchConfig, "trader", used)?.kind).toBe("trial");
+  });
+  it("Pro is always the monthly price, never a trial", () => {
+    expect(launchCardFor(CONFIG as LaunchConfig, "pro", new Set())?.kind).toBe("monthly");
+    expect(launchCardFor(CONFIG as LaunchConfig, "pro", new Set(["pro"]))?.kind).toBe("monthly");
   });
 });
 

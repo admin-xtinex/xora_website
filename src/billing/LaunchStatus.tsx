@@ -19,10 +19,13 @@ const STATUS: Record<string, [string, "ok" | "warn" | "off"]> = {
 export function LaunchStatus() {
   const { on, config, mine, pending, renew } = useLaunchOffer();
   if (!on || !mine?.length) return null;
-  const launch = mine.find((r) => r.kind === "launch");
+  // The current launch subscription (a replaced or cancelled one is history, not the plan).
+  const launch = mine.find((r) => r.kind === "launch" && r.status !== "cancelled" && r.status !== "expired");
   if (!launch) return null;
   const renewal: LaunchRecord | undefined = mine.find((r) => r.subscriptionId === launch.renewalSubscriptionId);
   const plan = config?.plans[launch.tier];
+  // Plans without a trial (Pro) renew every month on their own: the plan card on the dashboard covers them.
+  if (plan && plan.trialDays === 0) return null;
   const [label, tone] = STATUS[launch.status] ?? [launch.status, "off"];
   const firstCharge = launch.chargeAt ?? launch.startAt;
   const launchEnds = launch.startAt ? launch.startAt + 30 * DAY : null;

@@ -11,6 +11,7 @@ export type LaunchConfig = {
 export const LAUNCH: LaunchConfig;
 export const TIERS: string[];
 export function trialDaysOf(plan: LaunchPlan, cfg?: LaunchConfig): number;
+export function hasTrial(plan: LaunchPlan, cfg?: LaunchConfig): boolean;
 export function launchAvailability(cfg?: LaunchConfig): Record<string, boolean>;
 export function resolveLaunchRequest(opts: { tier: unknown; keyId?: string; cfg?: LaunchConfig }):
   | { ok: false; status: number; message: string }
@@ -45,6 +46,7 @@ export function launchSchedule(plan: LaunchPlan, cfg?: LaunchConfig): {
   trialDays: number;
   firstMonth: number;
   thenMonthly: number;
+  wasMonthly?: number;
   text: string;
 };
 export function buildLaunchEntitlementDoc(opts: {

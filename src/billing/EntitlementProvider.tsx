@@ -252,7 +252,9 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
           showToast(orderData.message || "Could not start checkout.", orderRes.status === 409 ? "info" : "error");
           return;
         }
-        const keyId = (import.meta.env.VITE_RAZORPAY_KEY_ID || orderData.key_id || "").trim();
+        // Use the Key ID the API created this order with, so a rotated key never leaves the popup on an old key;
+        // the build-time VITE_RAZORPAY_KEY_ID is only a fallback for older API responses.
+        const keyId = (orderData.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || "").trim();
         if (!keyId || !orderData.order_id || !orderData.amount || !orderData.currency) {
           throw new Error("Payment order details were incomplete.");
         }

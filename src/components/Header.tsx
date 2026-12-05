@@ -12,10 +12,9 @@ export { AccountMenu };
 export function BrandLockup() {
   return (
     <span className="lockup">
-      <img src="/brand/xtinex-x.png" alt="" width={44} height={28} decoding="async" />
-      <span className="lockup-xtinex">XTINEX</span>
+      <img className="lockup-wordmark" src="/brand/xora-wordmark.webp" alt="XORA" width={436} height={96} decoding="async" />
       <span className="lockup-rule" aria-hidden />
-      <span className="lockup-xora">XORA</span>
+      <span className="lockup-xtinex">XTINEX</span>
     </span>
   );
 }

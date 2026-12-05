@@ -334,30 +334,22 @@
   gap: 0.7rem;
   font-family: var(--font-display);
 }
-.lockup img {
-  width: 40px;
-  height: auto;
-  filter: drop-shadow(0 0 10px rgba(79, 142, 247, 0.5));
+.lockup-wordmark {
+  display: block;
+  width: auto;
+  height: 30px;
 }
 .lockup-xtinex {
   font-weight: 600;
-  font-size: 1.05rem;
-  letter-spacing: 0.24em;
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  color: rgba(238, 241, 247, 0.62);
 }
 .lockup-rule {
   width: 1px;
-  height: 22px;
-  margin-inline: 0.35rem;
+  height: 20px;
+  margin-inline: 0.15rem;
   background: rgba(238, 241, 247, 0.28);
-}
-.lockup-xora {
-  font-weight: 500;
-  font-size: 1.05rem;
-  letter-spacing: 0.42em;
-  background: linear-gradient(90deg, #eef1f7, #c4b5fd 60%, #a855f7);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 .primary-nav ul {
   display: flex;

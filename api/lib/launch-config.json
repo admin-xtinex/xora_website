@@ -1,0 +1,17 @@
+{
+  "mode": "test",
+  "enabled": true,
+  "trialDays": 3,
+  "upfront": { "name": "XORA 3-day launch trial", "amountPaise": 100 },
+  "totalCount": 60,
+  "plans": {
+    "starter": { "planId": "plan_U8GvwRyypF659c", "name": "XORA Starter", "regularINR": 1999, "launchINR": 199 },
+    "trader": { "planId": "plan_U8GwJWZWwmpzEa", "name": "XORA Trader", "regularINR": 7999, "launchINR": 799 },
+    "pro": { "planId": "plan_U8GwVtVXo0XD6n", "name": "XORA Pro", "regularINR": 15999, "launchINR": 1599 }
+  },
+  "offers": {
+    "starter": { "card": "offer_U8H1octBkyGNzE", "upi": null },
+    "trader": { "card": null, "upi": null },
+    "pro": { "card": null, "upi": null }
+  }
+}

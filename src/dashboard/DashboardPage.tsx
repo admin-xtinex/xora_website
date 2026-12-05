@@ -110,7 +110,7 @@ export function DashboardPage() {
             </dl>
           ) : (
             <p className="acc-who">
-              You are on a free account. Start any plan for ₹1: 7 days on Starter and Trader, 3 days on Pro.
+              You are on a free account. Try XORA Starter or XORA Trader for ₹1 for 7 days, or choose XORA Pro.
             </p>
           )}
           <div className="acc-actions">

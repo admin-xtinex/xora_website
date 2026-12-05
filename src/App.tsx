@@ -23,6 +23,7 @@ import { ActivityTracker } from "./auth/ActivityTracker";
 import { AuthPage, RequireAuth } from "./auth/AuthPage";
 import { needsAuth } from "./auth/config";
 import { CourseGate } from "./billing/CourseGate";
+import { ALIASES } from "./lib/redirects";
 
 const PricingPage = lazy(() => import("./billing/PricingPage").then((m) => ({ default: m.PricingPage })));
 const AccountPage = lazy(() => import("./billing/AccountPage").then((m) => ({ default: m.AccountPage })));
@@ -87,7 +88,15 @@ export function App() {
   );
 }
 
+/** An old or guessed address (/login, /account, /portfolio …): move to where it lives now, keeping ?next= and #. */
+function Redirect({ to }: { to: string }) {
+  useLayoutEffect(() => navigate(to + location.search + location.hash, true), [to]);
+  return null;
+}
+
 function Routes({ path }: { path: string }) {
+  const alias = ALIASES[path.toLowerCase()];
+  if (alias) return <Redirect to={alias} />;
   if (path === "/signin" || path === "/signup") return <AuthPage initial={path === "/signup" ? "signup" : "signin"} />;
   if (path === "/admin") return <Suspense fallback={loading}><AdminPage /></Suspense>;
   // The course and everything in it needs an account; the landing page does not.

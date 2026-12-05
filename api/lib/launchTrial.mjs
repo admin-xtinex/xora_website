@@ -18,6 +18,8 @@ const DAY = 24 * 3600;
 
 /** Trial length for a plan (per plan, else the config default). */
 export const trialDaysOf = (plan, cfg = LAUNCH) => Number(plan?.trialDays ?? cfg.trialDays);
+/** Plans with a ₹1 trial (Starter, Trader). Pro has none: it is billed at its launch price every month. */
+export const hasTrial = (plan, cfg = LAUNCH) => trialDaysOf(plan, cfg) > 0;
 
 /** Which tiers can be sold right now (no secrets). */
 export function launchAvailability(cfg = LAUNCH) {
@@ -40,6 +42,16 @@ export function resolveLaunchRequest({ tier, keyId = "", cfg = LAUNCH }) {
 
 /** Launch subscription: ₹1 upfront now, one launch-month cycle charged after the trial. */
 export function buildSubscriptionParams({ tier, uid, plan, cfg = LAUNCH, now = Date.now() }) {
+  if (!hasTrial(plan, cfg)) {
+    // No trial (Pro): the launch price every month from today, on autopay.
+    return {
+      plan_id: plan.launchPlanId,
+      total_count: cfg.renewTotalCount,
+      quantity: 1,
+      customer_notify: 1,
+      notes: { uid, tier, kind: "launch", offer: "launch-monthly", launchINR: String(plan.launchINR), regularINR: String(plan.regularINR) },
+    };
+  }
   const startAt = Math.floor(now / 1000) + Math.round(trialDaysOf(plan, cfg) * DAY);
   return {
     plan_id: plan.launchPlanId,
@@ -90,6 +102,10 @@ export function verifySubscriptionSignature({ subscriptionId, paymentId, signatu
 /** Plain-language schedule shown to the customer before paying. */
 export function launchSchedule(plan, cfg = LAUNCH) {
   const r = (n) => `₹${n.toLocaleString("en-IN")}`;
+  if (!hasTrial(plan, cfg)) {
+    return { today: plan.launchINR, trialDays: 0, firstMonth: plan.launchINR, thenMonthly: plan.launchINR, wasMonthly: plan.regularINR,
+      text: `${r(plan.launchINR)} / month. Cancel anytime.` };
+  }
   return {
     today: cfg.upfront.amountPaise / 100,
     trialDays: trialDaysOf(plan, cfg),
@@ -113,13 +129,14 @@ const addMonth = (ms) => {
  */
 export function buildLaunchEntitlementDoc({ record, sub, paymentId, plan, beforeState, now = Date.now() }) {
   const renewal = record.kind === "renewal";
+  const monthly = !renewal && !hasTrial(plan);
   const startMs = (sub?.start_at || sub?.charge_at || 0) * 1000 || record.startAt || now;
   const currentEnd = sub?.current_end ? sub.current_end * 1000 : 0;
   const expiresAt = Math.max(currentEnd, addMonth(startMs));
   const app = {
     activationSource: "payment",
     paymentStatus: "paid",
-    amountCollected: renewal ? 0 : LAUNCH.upfront.amountPaise / 100,
+    amountCollected: renewal ? 0 : monthly ? plan.launchINR : LAUNCH.upfront.amountPaise / 100,
     isRealPurchase: true,
     provider: "razorpay",
     providerOrderId: record.subscriptionId,
@@ -132,16 +149,18 @@ export function buildLaunchEntitlementDoc({ record, sub, paymentId, plan, before
     expiresAt,
     regularPriceINR: plan.regularINR,
     displayedOfferPriceINR: renewal ? plan.regularINR : plan.launchINR,
-    campaignId: renewal ? null : "launch-1rs",
+    campaignId: renewal ? null : monthly ? "launch-monthly" : "launch-1rs",
     viaBundle: false,
     scheduledChange: null,
     cancelAtPeriodEnd: false,
-    launch: {
-      kind: record.kind,
-      trialEndsAt: renewal ? null : startMs,
-      firstMonthEndsAt: renewal ? null : addMonth(startMs),
-      regularFrom: renewal ? startMs : addMonth(startMs),
-    },
+    launch: monthly
+      ? { kind: "monthly", trialEndsAt: null, firstMonthEndsAt: null, regularFrom: null }
+      : {
+          kind: record.kind,
+          trialEndsAt: renewal ? null : startMs,
+          firstMonthEndsAt: renewal ? null : addMonth(startMs),
+          regularFrom: renewal ? startMs : addMonth(startMs),
+        },
   };
   return {
     uid: record.uid,

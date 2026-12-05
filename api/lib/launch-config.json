@@ -26,9 +26,9 @@
     },
     "pro": {
       "name": "XORA Pro",
-      "trialDays": 3,
-      "launchPlanId": "plan_U8IwgjMaZdujVm",
-      "regularPlanId": "plan_U8IxXMEE4SJ2El",
+      "trialDays": 0,
+      "launchPlanId": "plan_U8NTQa9BDb24hZ",
+      "regularPlanId": "plan_U8NTQa9BDb24hZ",
       "launchINR": 8999,
       "regularINR": 19999
     }

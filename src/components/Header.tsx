@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
-import { LINKS, NAV } from "@/lib/content";
+import { NAV } from "@/lib/content";
 import { linkClick, usePath } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { MagneticButton } from "./ui/MagneticButton";
 import { AccountLinks, AccountMenu } from "@/auth/AccountMenu";
 import { TestAppButton } from "./TestAppDialog";
+import { useAuth } from "@/auth/AuthProvider";
+import { startHref } from "@/lib/redirects";
 
 // The course app (src/features/futures-edge) may only import from this file; it shows the account menu too.
 export { AccountMenu };
@@ -31,6 +33,10 @@ export function Header() {
   const [section, setSection] = useState<string>("home");
   const [open, setOpen] = useState(false);
   const onHome = path === "/";
+  // "Get Started" opens sign-up for visitors and the dashboard for signed-in people (never the course).
+  const { user } = useAuth();
+  const start = startHref(!!user);
+  const startLabel = user ? "My Dashboard" : "Get Started";
   const active = onCourse ? "course" : onPricing ? "pricing" : onHome ? section : "";
 
   useEffect(() => {
@@ -105,9 +111,9 @@ export function Header() {
 
         <div className="header-end">
           <AccountMenu />
-          {!onCourse ? (
-            <MagneticButton href={LINKS.getStarted} variant="ghost" className="header-cta">
-              Get Started
+          {!onCourse && path !== start ? (
+            <MagneticButton href={start} variant="ghost" className="header-cta">
+              {startLabel}
               <ArrowRight size={16} aria-hidden />
             </MagneticButton>
           ) : null}
@@ -138,9 +144,9 @@ export function Header() {
         ))}
         <TestAppButton className="mobile-menu-test" onClick={close} />
         <AccountLinks onNavigate={close} />
-        {!onCourse ? (
-          <MagneticButton href={LINKS.getStarted} onClick={close}>
-            Get Started
+        {!onCourse && path !== start ? (
+          <MagneticButton href={start} onClick={close}>
+            {startLabel}
             <ArrowRight size={16} aria-hidden />
           </MagneticButton>
         ) : null}

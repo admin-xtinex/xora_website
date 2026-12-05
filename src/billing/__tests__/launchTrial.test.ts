@@ -6,6 +6,7 @@ import {
   buildSubscriptionParams,
   launchAvailability,
   launchEndsAtFrom,
+  hasTrial,
   launchSchedule,
   trialDaysOf,
   resolveLaunchRequest,
@@ -24,12 +25,14 @@ describe("launch offer config", () => {
       expect(l.launchINR).toBe(p.prices.monthly.launch);
       expect(l.launchPlanId).toMatch(/^plan_/);
       expect(l.regularPlanId).toMatch(/^plan_/);
-      expect(l.launchPlanId).not.toBe(l.regularPlanId);
+      // Trial plans have a separate launch-month plan; Pro bills one monthly plan at the launch price.
+      if ((l.trialDays ?? 0) > 0) expect(l.launchPlanId).not.toBe(l.regularPlanId);
     }
   });
-  it("charges ₹1 up front: 7-day trial on Starter and Trader, 3 days on Pro; bills the launch month once", () => {
+  it("₹1 for 7 days on Starter and Trader; no trial on Pro; the launch month is billed once", () => {
     expect(LAUNCH.upfront.amountPaise).toBe(100);
-    expect([LAUNCH.plans.starter, LAUNCH.plans.trader, LAUNCH.plans.pro].map((p) => trialDaysOf(p))).toEqual([7, 7, 3]);
+    expect([LAUNCH.plans.starter, LAUNCH.plans.trader, LAUNCH.plans.pro].map((p) => trialDaysOf(p))).toEqual([7, 7, 0]);
+    expect(hasTrial(LAUNCH.plans.pro)).toBe(false);
     expect(LAUNCH.totalCount).toBe(1);
     expect(launchAvailability()).toEqual({ starter: true, trader: true, pro: true });
   });
@@ -57,12 +60,18 @@ describe("buildSubscriptionParams (launch)", () => {
     expect(p.plan_id).toBe(LAUNCH.plans.trader.launchPlanId);
     expect(p.total_count).toBe(1);
     expect(p.start_at).toBe(now / 1000 + 7 * DAY);
-    const pro = buildSubscriptionParams({ tier: "pro", uid: "u1", plan: LAUNCH.plans.pro, now });
-    expect(pro.start_at).toBe(now / 1000 + 3 * DAY);
-    expect(pro.plan_id).toBe(LAUNCH.plans.pro.launchPlanId);
     expect(p.addons).toEqual([{ item: { name: LAUNCH.upfront.name, amount: 100, currency: "INR" } }]);
     expect(p).not.toHaveProperty("offer_id");
     expect(p.notes).toMatchObject({ uid: "u1", tier: "trader", kind: "launch" });
+  });
+  it("Pro: ₹8,999 every month from today — no trial, no upfront ₹1", () => {
+    const pro = buildSubscriptionParams({ tier: "pro", uid: "u1", plan: LAUNCH.plans.pro, now: Date.UTC(2026, 11, 5) });
+    expect(pro.plan_id).toBe(LAUNCH.plans.pro.launchPlanId);
+    expect(pro.start_at).toBeUndefined();
+    expect(pro.addons).toBeUndefined();
+    expect(pro.total_count).toBe(LAUNCH.renewTotalCount);
+    expect(pro.notes).toMatchObject({ tier: "pro", offer: "launch-monthly" });
+    expect(LAUNCH.plans.pro.launchINR).toBe(8999);
   });
 });
 
@@ -70,15 +79,15 @@ describe("buildRenewalParams", () => {
   const now = Date.UTC(2026, 11, 30, 7, 0, 0);
   it("starts the regular plan when the launch month ends, with no upfront charge", () => {
     const ends = now / 1000 + 10 * DAY;
-    const p = buildRenewalParams({ tier: "pro", uid: "u1", plan: LAUNCH.plans.pro, launchEndsAt: ends, now });
-    expect(p.plan_id).toBe(LAUNCH.plans.pro.regularPlanId);
+    const p = buildRenewalParams({ tier: "trader", uid: "u1", plan: LAUNCH.plans.trader, launchEndsAt: ends, now });
+    expect(p.plan_id).toBe(LAUNCH.plans.trader.regularPlanId);
     expect(p.start_at).toBe(ends);
     expect(p.total_count).toBe(LAUNCH.renewTotalCount);
     expect(p.addons).toBeUndefined();
-    expect(p.notes).toMatchObject({ kind: "renewal", tier: "pro" });
+    expect(p.notes).toMatchObject({ kind: "renewal", tier: "trader" });
   });
   it("never starts in the past", () => {
-    const p = buildRenewalParams({ tier: "pro", uid: "u1", plan: LAUNCH.plans.pro, launchEndsAt: now / 1000 - DAY, now });
+    const p = buildRenewalParams({ tier: "trader", uid: "u1", plan: LAUNCH.plans.trader, launchEndsAt: now / 1000 - DAY, now });
     expect(p.start_at).toBe(now / 1000 + 3600);
   });
   it("reads the launch end from Razorpay's subscription", () => {
@@ -102,9 +111,8 @@ describe("verifySubscriptionSignature", () => {
 
 describe("launchSchedule", () => {
   it("states the full schedule, including the one-tap renewal", () => {
-    expect(launchSchedule(LAUNCH.plans.pro).text).toBe(
-      "₹1 today for 3 days, then ₹8,999 for your first month. To continue after that, approve ₹19,999/month in one tap. Cancel anytime.",
-    );
+    expect(launchSchedule(LAUNCH.plans.pro).text).toBe("₹8,999 / month. Cancel anytime.");
+    expect(launchSchedule(LAUNCH.plans.pro)).toMatchObject({ trialDays: 0, thenMonthly: 8999, wasMonthly: 19999 });
     expect(launchSchedule(LAUNCH.plans.starter).text).toBe(
       "₹1 today for 7 days, then ₹999 for your first month. To continue after that, approve ₹2,999/month in one tap. Cancel anytime.",
     );

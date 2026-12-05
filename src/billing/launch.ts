@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { navigate } from "@/lib/router";
+import { signInFor } from "@/lib/redirects";
 import { showToast } from "@/components/ui/Toast";
 import { BILLING_MODE } from "./catalog";
 import { CheckoutCancelledError, openRazorpaySubscriptionCheckout } from "./razorpay";
 import { useEntitlements } from "./EntitlementProvider";
 
 export type LaunchTier = "starter" | "trader" | "pro";
-export type LaunchPlanInfo = { name: string; today: number; trialDays: number; firstMonth: number; thenMonthly: number; text: string };
+export type LaunchPlanInfo = { name: string; today: number; trialDays: number; firstMonth: number; thenMonthly: number; wasMonthly?: number; text: string };
 export type LaunchConfig = { enabled: boolean; mode: string; available: Record<LaunchTier, boolean>; plans: Record<LaunchTier, LaunchPlanInfo> };
 export type LaunchRecord = {
   subscriptionId: string;
@@ -38,9 +39,22 @@ export function launchDates(trialDays: number, now = Date.now()) {
   return { firstMonthOn: firstMonth.getTime(), regularFrom: regular.getTime() };
 }
 
-/** The customer's launch offer (most recent first), if any. */
+/** Plans whose ₹1 trial this customer has already used (the trial is once per plan: Starter and Trader each). */
+export function trialUsedTiers(records: LaunchRecord[] | null) {
+  return new Set((records ?? []).filter((r) => r.kind === "launch" && USED_STATUSES.has(r.status)).map((r) => r.tier));
+}
+
+/** True when the customer has used the ₹1 trial on any plan (kept for older callers). */
 export function launchUsed(records: LaunchRecord[] | null) {
-  return Boolean(records?.some((r) => r.kind === "launch" && USED_STATUSES.has(r.status)));
+  return trialUsedTiers(records).size > 0;
+}
+
+/** What a plan card shows: the ₹1 trial (Starter, Trader), the monthly launch price (Pro), or nothing (offer not available / trial used). */
+export function launchCardFor(config: LaunchConfig | null, tier: LaunchTier, usedTiers: Set<string>): (LaunchPlanInfo & { kind: "trial" | "monthly" }) | null {
+  if (!config?.available[tier]) return null;
+  const p = config.plans[tier];
+  if (p.trialDays > 0) return usedTiers.has(tier) ? null : { ...p, kind: "trial" };
+  return { ...p, kind: "monthly" };
 }
 
 async function postJson<T>(url: string, token: string, body: unknown): Promise<T> {
@@ -55,6 +69,27 @@ async function postJson<T>(url: string, token: string, body: unknown): Promise<T
 }
 
 /** Launch offer config + the signed-in customer's launch records, and the two actions (start, renew). */
+// ── Remembering "Start for ₹1" across sign-in ────────────────────────────────
+const PENDING_LAUNCH_KEY = "xora.pendingLaunch";
+const PENDING_LAUNCH_MAX_AGE = 30 * 60 * 1000;
+
+export function savePendingLaunch(tier: LaunchTier, now = Date.now()) {
+  try { sessionStorage.setItem(PENDING_LAUNCH_KEY, JSON.stringify({ tier, at: now })); } catch { /* they can click again */ }
+}
+/** Reads and removes the remembered plan, so the checkout opens at most once. */
+export function takePendingLaunch(now = Date.now()): LaunchTier | null {
+  try {
+    const raw = sessionStorage.getItem(PENDING_LAUNCH_KEY);
+    sessionStorage.removeItem(PENDING_LAUNCH_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw) as { tier?: unknown; at?: unknown };
+    if (typeof p?.tier !== "string" || !isLaunchTier(p.tier) || typeof p.at !== "number" || now - p.at > PENDING_LAUNCH_MAX_AGE) return null;
+    return p.tier;
+  } catch {
+    return null;
+  }
+}
+
 export function useLaunchOffer() {
   const { enabled, user, api } = useAuth();
   const [config, setConfig] = useState<LaunchConfig | null>(null);
@@ -114,7 +149,9 @@ export function useLaunchOffer() {
     async (tier: LaunchTier) => {
       if (pending) return;
       if (enabled && !user) {
-        navigate("/signin?next=" + encodeURIComponent("/pricing"));
+        // Sign in, come back to Pricing and the checkout for this plan opens by itself.
+        savePendingLaunch(tier);
+        navigate(signInFor("/pricing"));
         return;
       }
       setPending(tier);
@@ -132,9 +169,11 @@ export function useLaunchOffer() {
         const ok = await postJson<{ chargeAt: number | null }>("/api/launch/verify", t, paid);
         const plan = config?.plans[tier];
         showToast(
-          plan
-            ? `Your 3-day trial has started. ${"₹" + plan.firstMonth.toLocaleString("en-IN")} for your first month will be charged on ${fmtDate(ok.chargeAt)}.`
-            : "Your 3-day trial has started.",
+          plan && plan.trialDays > 0
+            ? `Your ${plan.trialDays}-day trial has started. ${"₹" + plan.firstMonth.toLocaleString("en-IN")} for your first month will be charged on ${fmtDate(ok.chargeAt)}.`
+            : plan
+              ? `${plan.name} is active. ${"₹" + plan.thenMonthly.toLocaleString("en-IN")} renews every month.`
+              : "Your plan is active.",
           "ok",
         );
         setTick((n) => n + 1);
@@ -182,5 +221,16 @@ export function useLaunchOffer() {
     [pending, token, user],
   );
 
-  return { on, config, mine, used: launchUsed(mine), pending, start, renew, reload: () => setTick((n) => n + 1) };
+  // Back on Pricing after signing in: continue the "Start for ₹1" / "Subscribe" that sent them to sign in (once).
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || !on || !user || !config || mine === null || location.pathname !== "/pricing") return;
+    resumed.current = true;
+    const tier = takePendingLaunch();
+    if (tier) void start(tier);
+  }, [on, user, config, mine, start]);
+
+  const usedTiers = trialUsedTiers(mine);
+  const anyTrial = !!config && (["starter", "trader", "pro"] as LaunchTier[]).some((t) => launchCardFor(config, t, usedTiers)?.kind === "trial");
+  return { on, config, mine, used: launchUsed(mine), usedTiers, anyTrial, pending, start, renew, reload: () => setTick((n) => n + 1) };
 }

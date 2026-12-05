@@ -1,3 +1,4 @@
+import { signInFor } from "@/lib/redirects";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { navigate } from "@/lib/router";
@@ -197,7 +198,8 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
     async (req, after = "/dashboard") => {
       if (enabled && !user) {
         savePending(req, after);
-        navigate("/signin?next=" + encodeURIComponent(after));
+        // Back to this page after signing in; the checkout continues there and then goes to `after`.
+        navigate(signInFor(location.pathname + location.search));
         return;
       }
       if (BILLING_MODE === "paymentless_preview") {

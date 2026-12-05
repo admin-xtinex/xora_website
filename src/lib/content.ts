@@ -1,4 +1,4 @@
-import { TESTING } from "./testing";
+import { TESTING_PATH } from "./testing";
 // All page copy lives here so wording can change without touching layout.
 
 // With the interactive course built in (VITE_FUTURES_EDGE_ENABLED), it is the course: every course link goes there
@@ -181,7 +181,7 @@ export const FOOTER = {
         { label: "Get Started", href: COURSE },
         { label: "Pricing", href: "/pricing" },
         { label: "My Subscription", href: "/account/subscription" },
-        ...(TESTING.enabled ? [{ label: "Test the XORA app", href: TESTING.path }] : []),
+        { label: "Test the XORA app", href: TESTING_PATH, testing: true },
       ],
     },
     {

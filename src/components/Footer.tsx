@@ -3,9 +3,11 @@ import { FOOTER, LINKS } from "@/lib/content";
 import { MERCHANT } from "@/lib/legal";
 import { linkClick } from "@/lib/router";
 import { BrandLockup } from "./Header";
+import { useTestingConfig } from "@/lib/testing";
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const testing = useTestingConfig();
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -26,7 +28,7 @@ export function Footer() {
           <nav key={g.title} aria-label={g.title} className="footer-col">
             <h3>{g.title}</h3>
             <ul>
-              {g.links.map((l) => (
+              {g.links.filter((l) => !("testing" in l) || (testing && testing.mode !== "off")).map((l) => (
                 <li key={l.label}>
                   <a href={l.href} onClick={linkClick(l.href)}>
                     {l.label}

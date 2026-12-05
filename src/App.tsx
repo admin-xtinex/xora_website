@@ -9,10 +9,10 @@ import { IntelligenceLesson, intelligenceFromPath } from "./components/futures-e
 import { Header } from "./components/Header";
 import { HeroSection } from "./components/HeroSection";
 import { IntelligenceShowcaseSection } from "./components/IntelligenceShowcaseSection";
-import { LegalPage, NotFoundPage } from "./components/LegalPage";
+import { ContactPage, LegalPage, NotFoundPage } from "./components/LegalPage";
 import { TestAppDialog } from "./components/TestAppDialog";
 import { TESTING } from "./lib/testing";
-import { PRIVACY, TERMS } from "./lib/legal";
+import { PRIVACY, REFUND, TERMS } from "./lib/legal";
 import { JourneySection } from "./components/JourneySection";
 import { StorySection } from "./components/StorySection";
 import { TrustNoticeSection } from "./components/TrustNoticeSection";
@@ -42,11 +42,13 @@ const TITLES: Record<string, string> = {
   "/account/subscription": "My Subscription | XORA",
   "/privacy": "Privacy Policy | XORA by XTINEX",
   "/terms": "Terms of Service | XORA by XTINEX",
+  "/refund": "Refund & Cancellation Policy | XORA by XTINEX",
+  "/contact": "Contact Us | XORA by XTINEX",
   "/test": "Test the XORA app | XORA by XTINEX",
   "404": "Page not found | XORA",
 };
 
-const SITE_PAGES = ["/", "/course", "/pricing", "/account/subscription", "/privacy", "/terms", ...(TESTING.enabled ? [TESTING.path] : [])];
+const SITE_PAGES = ["/", "/course", "/pricing", "/account/subscription", "/privacy", "/terms", "/refund", "/contact", ...(TESTING.enabled ? [TESTING.path] : [])];
 
 function HomePage() {
   return (
@@ -134,7 +136,7 @@ function SitePages({ path }: { path: string }) {
           <Suspense fallback={<p role="status" className="container" style={{ padding: "140px 0" }}>Loading…</p>}>
             {page === "/pricing" ? <PricingPage /> : <AccountPage />}
           </Suspense>
-        ) : page === "/privacy" ? <LegalPage doc={PRIVACY} /> : page === "/terms" ? <LegalPage doc={TERMS} /> : page === "404" ? <NotFoundPage /> : <HomePage />}
+        ) : page === "/privacy" ? <LegalPage doc={PRIVACY} /> : page === "/terms" ? <LegalPage doc={TERMS} /> : page === "/refund" ? <LegalPage doc={REFUND} /> : page === "/contact" ? <ContactPage /> : page === "404" ? <NotFoundPage /> : <HomePage />}
         <TestAppDialog />
       </main>
       <Footer />

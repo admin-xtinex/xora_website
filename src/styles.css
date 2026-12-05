@@ -1634,6 +1634,11 @@
   color: var(--color-muted);
   font-size: 0.9rem;
 }
+.footer-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+}
 .footer-mail {
   display: inline-flex;
   align-items: center;
@@ -1644,6 +1649,12 @@
 }
 .footer-mail:hover {
   color: var(--color-cyan);
+}
+.footer-brand .footer-address {
+  margin: 0.7rem 0 0;
+  color: var(--color-faint);
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 .footer-col h3 {
   margin: 0 0 1rem;
@@ -2280,6 +2291,49 @@
 }
 .legal li + li {
   margin-top: 0.5rem;
+}
+.legal a {
+  color: var(--color-cyan);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 1.6rem 0 2.2rem;
+}
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  background: rgba(255, 255, 255, 0.03);
+}
+.contact-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+.contact-value {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.legal .contact-link {
+  color: var(--color-cyan);
+  text-decoration: none;
+}
+.legal .contact-link:hover {
+  text-decoration: underline;
+}
+.contact-sub {
+  font-size: 0.8rem;
+  color: var(--color-muted);
 }
 .not-found {
   min-height: 70svh;

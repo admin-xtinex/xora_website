@@ -1,64 +1,76 @@
-// Privacy Policy and Terms of Service for xora.xtinex.com. Plain data, rendered by src/components/LegalPage.tsx.
-// Keep this in step with what the site actually stores (src/auth, src/billing, firebase/firestore.rules)
-// and with the closed-testing sign-up (src/testing).
+// Privacy Policy, Terms of Service, Refund Policy, and Contact details for xora.xtinex.com.
+// Rendered by src/components/LegalPage.tsx.
 
 export type LegalSection = { heading: string; paragraphs?: string[]; items?: string[] };
 export type LegalDoc = { title: string; updated: string; intro: string; sections: LegalSection[] };
 
-const CONTACT = "info@xtinex.com";
+export const MERCHANT = {
+  brand: "XTINEX",
+  owner: "Xavier Tisan A A",
+  legalName: "Xavier Tisan A A (XTINEX)",
+  email: "info@xtinex.com",
+  phone: "+91 7907 500973",
+  phoneHref: "tel:+917907500973",
+  address: "Xtinex, Athipozhi, Kochi, Kerala, India",
+  hours: "Monday – Saturday, 10:00 AM – 6:00 PM IST",
+  website: "https://xora.xtinex.com",
+} as const;
+
+const CONTACT_LINE = `${MERCHANT.email} or ${MERCHANT.phone}`;
 
 export const PRIVACY: LegalDoc = {
   title: "Privacy Policy",
   updated: "5 December 2026",
   intro:
-    "This policy explains what the XORA website (xora.xtinex.com), run by XTINEX, collects about you, why, and how to have it removed. It covers the website, the XORA Futures Edge course and the XORA closed-testing sign-up.",
+    `This policy explains what the XORA website (xora.xtinex.com), operated by ${MERCHANT.legalName} (${MERCHANT.address}), collects about you, why, and how to have it removed. It covers the website, XORA app subscriptions, the XORA Futures Edge course, and the XORA closed-testing sign-up.`,
   sections: [
     {
       heading: "What we collect",
       items: [
-        "Your account: the email address and name you sign in with, whether you used email and password or Google, when the account was created, when you last visited and how many times you have signed in. Sign-in is handled by Firebase Authentication (Google); we never see your Google password.",
+        "Your account: the email address and name you sign in with, whether you used email and password or Google, when the account was created, when you last visited, and how many times you have signed in. Sign-in is handled by Firebase Authentication (Google); we never see your Google password.",
         "Your course activity: which lessons and checkpoints you open, how far you get into each lesson video (start, 25%, 50%, 75%, finished), which lessons you complete, and your best quiz scores and number of attempts.",
-        "Plan records: if you activate a plan or the course in Preview Mode, the plan, billing period and dates. Preview Mode takes no payment, and we never ask for card, UPI or bank details.",
+        "Subscriptions, orders, and payment records: the plan or course selected, billing period, activation dates, order reference, and payment status. Online payments are processed securely by third-party payment gateways such as Razorpay; we never see or store full card numbers, CVV, UPI PINs, or net-banking passwords on XTINEX servers.",
         "Closed testing: if you join the XORA Android test, you join the XORA testers Google Group with a Google account of your choice. Google Groups shows us that account's email address and name, and Google Play uses the membership to let that account install the test version.",
-        "Your browser: course progress and a few settings are kept in your browser's local storage so the course remembers where you were.",
+        "Your browser: course progress and interface settings are kept in your browser's local storage so the site remembers where you were.",
       ],
     },
     {
       heading: "What we never collect",
       paragraphs: [
-        "We never ask for exchange passwords, one-time codes (OTPs), API keys or payment details on this website. The course uses fictional market data and cannot place real orders.",
+        "We never ask for exchange passwords, exchange OTPs, withdrawal API secrets, card PINs, or UPI PINs on this website. The course uses fictional market data and cannot place real orders.",
       ],
     },
     {
       heading: "How we use it",
       items: [
-        "To run your account and the course, and to save your progress across devices.",
-        "To see, in aggregate and per learner, how the course is used, so we can improve lessons that people find hard.",
+        "To run your account, subscriptions, and the course, and to save your progress across devices.",
+        "To verify orders, issue receipts, process cancellations or eligible refunds, and prevent fraudulent transactions.",
+        "To see, in aggregate and per learner, how the course is used so we can improve lessons that learners find difficult.",
         "To give testers access to the XORA app on Google Play.",
-        "To answer you when you contact us.",
+        "To respond when you contact support.",
       ],
-      paragraphs: ["We do not sell your information and we do not use it for advertising."],
+      paragraphs: ["We do not sell your personal information and we do not use it for third-party advertising."],
     },
     {
-      heading: "Who can see it",
+      heading: "Who processes your data",
       paragraphs: [
-        "Only XTINEX administrators can see learner records. The services we use to run the site store data on our behalf: Google Firebase (sign-in and database), Google Groups and Google Play (closed testing) and Microsoft Azure (website hosting). Each processes it under its own privacy terms.",
+        "Only authorised XTINEX administrators can access learner and order records. Trusted infrastructure providers process data on our behalf solely to operate the service: Google Firebase (authentication and database), Google Groups and Google Play (closed testing), Microsoft Azure (website hosting), and Razorpay (payment processing). Each provider processes data under its own security and privacy terms.",
       ],
     },
     {
-      heading: "How long we keep it, and deleting it",
+      heading: "Data retention and account deletion",
       paragraphs: [
-        `We keep your account and activity while your account exists. To delete your account and its records, or to leave the closed test, email ${CONTACT} from the address on your account and we will remove it. You can clear the progress kept in your browser at any time from the course page or your browser settings.`,
+        `We keep your account and activity while your account exists, and retain billing records as required by applicable Indian tax and accounting laws. To delete your account and its records, or to leave the closed test, email ${MERCHANT.email} from your account address. You can clear browser-local progress at any time from the course page or your browser settings.`,
       ],
     },
     {
       heading: "Age",
-      paragraphs: ["XORA is meant for adults (18 and over). We do not knowingly collect information from anyone younger."],
+      paragraphs: ["XORA is intended for adults (18 and over). We do not knowingly collect information from anyone younger."],
     },
     {
-      heading: "Changes and contact",
+      heading: "Grievance officer & contact",
       paragraphs: [
-        `If this policy changes, the date at the top changes too. Questions: ${CONTACT}.`,
+        `For privacy questions or data requests, contact ${MERCHANT.legalName}, ${MERCHANT.address}, at ${CONTACT_LINE}. If this policy changes, the date at the top changes too.`,
       ],
     },
   ],
@@ -68,58 +80,112 @@ export const TERMS: LegalDoc = {
   title: "Terms of Service",
   updated: "5 December 2026",
   intro:
-    "These terms apply when you use the XORA website (xora.xtinex.com), the XORA Futures Edge course and the XORA test app, all run by XTINEX. By using them you agree to these terms.",
+    `These terms apply when you use the XORA website (xora.xtinex.com), purchase a XORA plan or the XORA Futures Edge course, or use the XORA app, all operated by ${MERCHANT.legalName} (${MERCHANT.address}). By accessing or purchasing from XORA, you agree to these terms.`,
   sections: [
     {
-      heading: "Education, not financial advice",
+      heading: "Education and software tools, not financial advice",
       paragraphs: [
-        "XORA provides education, market analysis and guided demo practice. Nothing on this website is financial, investment or trading advice, and XORA does not promise or guarantee profits. Trading crypto futures involves significant risk, including the loss of more than you put in. Any trading decision you make is your own.",
+        "XORA provides trading education, market analysis, and software tools. Nothing on this website or in the app is financial, investment, or trading advice, and XTINEX does not promise or guarantee profits. Trading crypto futures involves significant risk, including the loss of more than you put in. Any trading decision you make is solely your own.",
       ],
     },
     {
       heading: "Your account",
       items: [
-        "Keep your sign-in details to yourself. You are responsible for what happens under your account.",
-        "Give a real email address you can receive mail at.",
-        "You must be 18 or over to use XORA.",
+        "Keep your sign-in details confidential. You are responsible for all activity under your account.",
+        "Provide an accurate email address you can receive notices and receipts at.",
+        "You must be 18 years or older to register or purchase on XORA.",
       ],
     },
     {
-      heading: "Preview Mode",
-      paragraphs: [
-        "While Preview Mode is on, activating a plan or the course takes no payment and is not a purchase. Preview access can change or end, and features marked as rolling out may change before they launch.",
+      heading: "Plans, pricing, and payments",
+      items: [
+        "All listed prices are in Indian Rupees (INR / ₹). Subscription plans are offered on weekly (7-day) or monthly (30-day) terms, alongside one-time purchases for the Futures Edge course and Starter Pack bundle.",
+        "Paid purchases are processed via authorised payment gateways (such as Razorpay) supporting UPI, cards, net banking, and other enabled payment methods.",
+        "Subscriptions do not silently auto-charge without your authorisation or an explicit mandate; you can manage or cancel your plan from My Subscription.",
+        "Where a feature or plan is marked as Preview Mode or rolling out in the XORA app, preview activations carry no charge and are provided for evaluation only.",
       ],
     },
     {
-      heading: "The XORA test app",
+      heading: "Cancellations and refunds",
       paragraphs: [
-        "The Android app offered through closed testing is pre-release software. It may contain bugs, change without notice or stop working. Please report problems to us rather than relying on it.",
+        "All cancellations and refund requests are governed by our Refund & Cancellation Policy (/refund).",
+      ],
+    },
+    {
+      heading: "The XORA app (closed testing)",
+      paragraphs: [
+        "Pre-release versions of the Android app offered through Google Play closed testing may contain bugs or change without notice. Activating a plan on the website never starts, modifies, or stops a live trade on its own.",
       ],
     },
     {
       heading: "Acceptable use",
       items: [
-        "Do not copy, resell or republish the course lessons, videos or other content.",
-        "Do not try to break, overload or get around the security of the website or app.",
-        "Do not use XORA for anything unlawful.",
+        "Do not copy, resell, share, or republish course lessons, videos, or proprietary content.",
+        "Do not attempt to bypass paywalls, probe, overload, or compromise the security of the website, payment flows, or app.",
+        "Do not use XORA for any unlawful purpose.",
       ],
     },
     {
-      heading: "Content and ownership",
+      heading: "Intellectual property",
       paragraphs: [
-        "The XORA name, logos, lessons, videos and software belong to XTINEX. You may use them for your own learning while you use XORA.",
+        `The XORA and ${MERCHANT.brand} names, logos, lessons, videos, and software belong to ${MERCHANT.legalName}. A purchase or subscription grants you a personal, non-transferable right to use them for your own learning and trading workflow.`,
       ],
     },
     {
-      heading: "Limits of responsibility",
+      heading: "Limits of liability",
       paragraphs: [
-        "XORA is provided as it is. To the extent the law allows, XTINEX is not responsible for trading losses or for indirect losses arising from your use of the website, the course or the app.",
+        `XORA is provided on an "as is" and "as available" basis. To the fullest extent permitted by law, ${MERCHANT.legalName} is not responsible for trading losses, market movements, or indirect or consequential damages arising from your use of the website, course, or app.`,
       ],
     },
     {
-      heading: "Ending use, changes and contact",
+      heading: "Governing law and contact",
       paragraphs: [
-        `You can stop using XORA and ask us to delete your account at any time. We may suspend accounts that break these terms. If these terms change, the date at the top changes too. Questions: ${CONTACT}.`,
+        `These terms are governed by the laws of India, and any disputes are subject to the courts in Kochi, Kerala. You may close your account at any time; we may suspend accounts that breach these terms. Questions: ${CONTACT_LINE}.`,
+      ],
+    },
+  ],
+};
+
+export const REFUND: LegalDoc = {
+  title: "Refund & Cancellation Policy",
+  updated: "5 December 2026",
+  intro:
+    `This policy explains cancellations and refunds for purchases made on xora.xtinex.com, operated by ${MERCHANT.legalName} (${MERCHANT.address}).`,
+  sections: [
+    {
+      heading: "App subscriptions (XORA Starter, Trader, and Pro)",
+      items: [
+        "You can cancel your subscription at any time from My Subscription (/account/subscription) or by emailing info@xtinex.com.",
+        "Cancelling stops the next billing period. Your plan access remains active until the end of your current 7-day (weekly) or 30-day (monthly) period.",
+        "Subscription fees for partial or already-used billing periods are non-refundable once the period has started.",
+      ],
+    },
+    {
+      heading: "Futures Edge Course & Complete Starter Pack",
+      items: [
+        "The Complete XORA Futures Edge course and XORA Complete Starter Pack grant immediate digital access upon payment confirmation.",
+        "Because digital course content and software entitlements are delivered instantly, purchases are non-refundable once unlocked on your account, except for the eligible billing errors listed below.",
+      ],
+    },
+    {
+      heading: "Eligible refund exceptions",
+      paragraphs: ["We issue a full refund if any of the following occurs:"],
+      items: [
+        "Duplicate payment or accidental double charge for the same order.",
+        "Failed transaction where your bank, card, or UPI account was debited but the plan or course was not activated on your account.",
+        "Unauthorised or erroneous charge verified with our payment gateway partner.",
+      ],
+    },
+    {
+      heading: "How to request a refund",
+      paragraphs: [
+        `To request a refund or report a billing issue, contact us within 7 days of the transaction at ${MERCHANT.email} or ${MERCHANT.phone} (${MERCHANT.hours}). Please include your account email address, transaction date, and payment or order ID.`,
+      ],
+    },
+    {
+      heading: "Refund processing timeline",
+      paragraphs: [
+        "Once a refund request is verified and approved, we initiate the refund within 2 business days. The amount is credited back to your original payment method within 5–7 business days, depending on your bank, UPI provider, or card issuer.",
       ],
     },
   ],

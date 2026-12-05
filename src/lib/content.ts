@@ -199,9 +199,10 @@ export const FOOTER = {
       title: "Company",
       links: [
         { label: "About XTINEX", href: "https://www.xtinex.com" },
-        { label: "Contact", href: "mailto:info@xtinex.com" },
+        { label: "Contact Us", href: "/contact" },
         { label: "Privacy Policy", href: "/privacy" },
         { label: "Terms of Service", href: "/terms" },
+        { label: "Refund & Cancellation Policy", href: "/refund" },
       ],
     },
   ],

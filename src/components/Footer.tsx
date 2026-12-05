@@ -1,5 +1,6 @@
-import { Mail } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { FOOTER, LINKS } from "@/lib/content";
+import { MERCHANT } from "@/lib/legal";
 import { linkClick } from "@/lib/router";
 import { BrandLockup } from "./Header";
 
@@ -11,9 +12,15 @@ export function Footer() {
         <div className="footer-brand">
           <BrandLockup />
           <p>{FOOTER.line}</p>
-          <a className="footer-mail" href={LINKS.contact}>
-            <Mail size={16} aria-hidden /> info@xtinex.com
-          </a>
+          <div className="footer-contacts">
+            <a className="footer-mail" href={LINKS.contact}>
+              <Mail size={16} aria-hidden /> {MERCHANT.email}
+            </a>
+            <a className="footer-mail" href={MERCHANT.phoneHref}>
+              <Phone size={16} aria-hidden /> {MERCHANT.phone}
+            </a>
+          </div>
+          <p className="footer-address">{MERCHANT.legalName} · {MERCHANT.address}</p>
         </div>
         {FOOTER.groups.map((g) => (
           <nav key={g.title} aria-label={g.title} className="footer-col">

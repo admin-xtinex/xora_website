@@ -26,7 +26,7 @@
       "rank": 1,
       "prices": {
         "weekly": { "regular": 599, "launch": 59 },
-        "monthly": { "regular": 1999, "launch": 199 }
+        "monthly": { "regular": 2999, "launch": 999 }
       },
       "concurrentTrades": 0,
       "displayOrder": 1,
@@ -41,7 +41,7 @@
       "rank": 2,
       "prices": {
         "weekly": { "regular": 2399, "launch": 239 },
-        "monthly": { "regular": 7999, "launch": 799 }
+        "monthly": { "regular": 7999, "launch": 3999 }
       },
       "concurrentTrades": 5,
       "displayOrder": 2,
@@ -57,7 +57,7 @@
       "rank": 3,
       "prices": {
         "weekly": { "regular": 4799, "launch": 479 },
-        "monthly": { "regular": 15999, "launch": 1599 }
+        "monthly": { "regular": 19999, "launch": 8999 }
       },
       "concurrentTrades": 10,
       "displayOrder": 3,

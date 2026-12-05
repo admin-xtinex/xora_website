@@ -7,6 +7,7 @@ import {
   launchAvailability,
   launchEndsAtFrom,
   launchSchedule,
+  trialDaysOf,
   resolveLaunchRequest,
   verifySubscriptionSignature,
 } from "../../../api/lib/launchTrial.mjs";
@@ -26,9 +27,9 @@ describe("launch offer config", () => {
       expect(l.launchPlanId).not.toBe(l.regularPlanId);
     }
   });
-  it("charges ₹1 up front for a 3-day trial and bills the launch month once", () => {
+  it("charges ₹1 up front: 7-day trial on Starter and Trader, 3 days on Pro; bills the launch month once", () => {
     expect(LAUNCH.upfront.amountPaise).toBe(100);
-    expect(LAUNCH.trialDays).toBe(3);
+    expect([LAUNCH.plans.starter, LAUNCH.plans.trader, LAUNCH.plans.pro].map((p) => trialDaysOf(p))).toEqual([7, 7, 3]);
     expect(LAUNCH.totalCount).toBe(1);
     expect(launchAvailability()).toEqual({ starter: true, trader: true, pro: true });
   });
@@ -50,12 +51,15 @@ describe("resolveLaunchRequest", () => {
 });
 
 describe("buildSubscriptionParams (launch)", () => {
-  it("charges ₹1 now and one launch-month cycle after the 3-day trial — no offer", () => {
+  it("charges ₹1 now and one launch-month cycle when the trial ends — no offer", () => {
     const now = Date.UTC(2026, 11, 5, 7, 0, 0);
     const p = buildSubscriptionParams({ tier: "trader", uid: "u1", plan: LAUNCH.plans.trader, now });
     expect(p.plan_id).toBe(LAUNCH.plans.trader.launchPlanId);
     expect(p.total_count).toBe(1);
-    expect(p.start_at).toBe(now / 1000 + 3 * DAY);
+    expect(p.start_at).toBe(now / 1000 + 7 * DAY);
+    const pro = buildSubscriptionParams({ tier: "pro", uid: "u1", plan: LAUNCH.plans.pro, now });
+    expect(pro.start_at).toBe(now / 1000 + 3 * DAY);
+    expect(pro.plan_id).toBe(LAUNCH.plans.pro.launchPlanId);
     expect(p.addons).toEqual([{ item: { name: LAUNCH.upfront.name, amount: 100, currency: "INR" } }]);
     expect(p).not.toHaveProperty("offer_id");
     expect(p.notes).toMatchObject({ uid: "u1", tier: "trader", kind: "launch" });
@@ -99,7 +103,10 @@ describe("verifySubscriptionSignature", () => {
 describe("launchSchedule", () => {
   it("states the full schedule, including the one-tap renewal", () => {
     expect(launchSchedule(LAUNCH.plans.pro).text).toBe(
-      "₹1 today for 3 days, then ₹1,599 for your first month. To continue after that, approve ₹15,999/month in one tap. Cancel anytime.",
+      "₹1 today for 3 days, then ₹8,999 for your first month. To continue after that, approve ₹19,999/month in one tap. Cancel anytime.",
+    );
+    expect(launchSchedule(LAUNCH.plans.starter).text).toBe(
+      "₹1 today for 7 days, then ₹999 for your first month. To continue after that, approve ₹2,999/month in one tap. Cancel anytime.",
     );
   });
 });

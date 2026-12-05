@@ -3,31 +3,34 @@
   "enabled": true,
   "trialDays": 3,
   "upfront": {
-    "name": "XORA 3-day launch trial",
+    "name": "XORA launch trial",
     "amountPaise": 100
   },
   "totalCount": 1,
   "plans": {
     "starter": {
       "name": "XORA Starter",
-      "launchPlanId": "plan_U8IJZKhqaKh5DN",
-      "regularPlanId": "plan_U8GvwRyypF659c",
-      "launchINR": 199,
-      "regularINR": 1999
+      "trialDays": 7,
+      "launchPlanId": "plan_U8IvuABgLcth78",
+      "regularPlanId": "plan_U8Ix45jUr9eNjA",
+      "launchINR": 999,
+      "regularINR": 2999
     },
     "trader": {
       "name": "XORA Trader",
-      "launchPlanId": "plan_U8INDGOCwPimvq",
+      "trialDays": 7,
+      "launchPlanId": "plan_U8IwICEoR20O8x",
       "regularPlanId": "plan_U8GwJWZWwmpzEa",
-      "launchINR": 799,
+      "launchINR": 3999,
       "regularINR": 7999
     },
     "pro": {
       "name": "XORA Pro",
-      "launchPlanId": "plan_U8INeHBk53mTxG",
-      "regularPlanId": "plan_U8GwVtVXo0XD6n",
-      "launchINR": 1599,
-      "regularINR": 15999
+      "trialDays": 3,
+      "launchPlanId": "plan_U8IwgjMaZdujVm",
+      "regularPlanId": "plan_U8IxXMEE4SJ2El",
+      "launchINR": 8999,
+      "regularINR": 19999
     }
   },
   "renewTotalCount": 60

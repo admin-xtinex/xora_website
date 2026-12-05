@@ -29,6 +29,14 @@ export const isLaunchTier = (id: string): id is LaunchTier => id === "starter" |
 export const fmtDate = (ms: number | null | undefined) =>
   ms ? new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
+/** Calendar dates for a customer starting now: first-month charge after the trial, regular price a month later. */
+export function launchDates(trialDays: number, now = Date.now()) {
+  const firstMonth = new Date(now + trialDays * 86400000);
+  const regular = new Date(firstMonth);
+  regular.setMonth(regular.getMonth() + 1);
+  return { firstMonthOn: firstMonth.getTime(), regularFrom: regular.getTime() };
+}
+
 /** The customer's launch offer (most recent first), if any. */
 export function launchUsed(records: LaunchRecord[] | null) {
   return Boolean(records?.some((r) => r.kind === "launch" && USED_STATUSES.has(r.status)));

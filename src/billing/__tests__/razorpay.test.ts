@@ -73,7 +73,7 @@ describe("server-side catalog, quotes, and paid fulfillment", () => {
 
   it("computes launch price for first paid period and regular price afterwards", () => {
     const first = quoteProduct({ productId: "trader", billingPeriod: "monthly", launchUsed: { app: false, course: false }, now: T0 });
-    expect(first.price).toBe(799);
+    expect(first.price).toBe(3999);
     expect(first.launchApplied).toBe(true);
 
     const next = quoteProduct({ productId: "trader", billingPeriod: "monthly", launchUsed: { app: true, course: false }, now: T0 });
@@ -97,7 +97,7 @@ describe("server-side catalog, quotes, and paid fulfillment", () => {
     });
     const check = validateCheckoutRequest({ productId: "starter", billingPeriod: "monthly", currentState: previewState, now: T0 });
     expect(check.ok).toBe(true);
-    expect(check.quote?.price).toBe(199);
+    expect(check.quote?.price).toBe(999);
   });
 
   it("fulfills bundle payment with proportional INR shares summing to expectedAmountINR", () => {

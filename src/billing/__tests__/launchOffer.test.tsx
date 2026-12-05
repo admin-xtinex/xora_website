@@ -8,16 +8,16 @@ vi.mock("../catalog", async (orig) => ({ ...(await orig<typeof import("../catalo
 import { AuthProvider } from "@/auth/AuthProvider";
 import { EntitlementProvider } from "../EntitlementProvider";
 import { PricingPage } from "../PricingPage";
-import { launchUsed, type LaunchRecord } from "../launch";
+import { fmtDate, launchDates, launchUsed, type LaunchRecord } from "../launch";
 
 const CONFIG = {
   enabled: true,
   mode: "test",
   available: { starter: true, trader: true, pro: true },
   plans: {
-    starter: { name: "XORA Starter", today: 1, trialDays: 3, firstMonth: 199, thenMonthly: 1999, text: "" },
-    trader: { name: "XORA Trader", today: 1, trialDays: 3, firstMonth: 799, thenMonthly: 7999, text: "" },
-    pro: { name: "XORA Pro", today: 1, trialDays: 3, firstMonth: 1599, thenMonthly: 15999, text: "" },
+    starter: { name: "XORA Starter", today: 1, trialDays: 7, firstMonth: 999, thenMonthly: 2999, text: "" },
+    trader: { name: "XORA Trader", today: 1, trialDays: 7, firstMonth: 3999, thenMonthly: 7999, text: "" },
+    pro: { name: "XORA Pro", today: 1, trialDays: 3, firstMonth: 8999, thenMonthly: 19999, text: "" },
   },
 };
 
@@ -45,15 +45,19 @@ describe("launch offer on the pricing page", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows ₹1 for 3 days and the full schedule on every monthly plan", async () => {
+  it("shows ₹1 for 7 days (Starter, Trader) or 3 days (Pro) and the full schedule on every plan", async () => {
     renderPricing();
     const buttons = await screen.findAllByRole("button", { name: "Start for ₹1" });
     expect(buttons).toHaveLength(3);
-    expect(screen.getByText(/Try any XORA plan for ₹1 for 3 days/)).toBeTruthy();
-    for (const [name, first, regular] of [["XORA Starter", "₹199", "₹1,999"], ["XORA Trader", "₹799", "₹7,999"], ["XORA Pro", "₹1,599", "₹15,999"]]) {
+    expect(screen.getByText(/7 days on Starter and Trader, 3 days on Pro/)).toBeTruthy();
+    for (const [name, days, first, regular] of [["XORA Starter", "7", "₹999", "₹2,999"], ["XORA Trader", "7", "₹3,999", "₹7,999"], ["XORA Pro", "3", "₹8,999", "₹19,999"]]) {
       const card = screen.getByRole("heading", { name }).closest("article") as HTMLElement;
+      expect(within(card).getByText(`for ${days} days`)).toBeTruthy();
+      const d = launchDates(Number(days));
+      expect(within(card).getByText(`From ${fmtDate(d.firstMonthOn)}`)).toBeTruthy();
+      expect(within(card).getByText(`From ${fmtDate(d.regularFrom)}`)).toBeTruthy();
       expect(within(card).getByText(/for your first month/).textContent).toContain(first);
-      expect(within(card).getByText(/only after you approve it in one tap/).textContent).toContain(regular);
+      expect(within(card).getByText(/once you confirm/).textContent).toContain(regular);
     }
   });
 
@@ -62,6 +66,16 @@ describe("launch offer on the pricing page", () => {
     renderPricing();
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Buy Now" }).length).toBeGreaterThanOrEqual(3));
     expect(screen.queryByRole("button", { name: "Start for ₹1" })).toBeNull();
+  });
+});
+
+describe("launchDates", () => {
+  it("gives real calendar dates: 5 Dec → 8 Dec / 8 Jan (3 days) and 12 Dec / 12 Jan (7 days)", () => {
+    const now = new Date(2026, 11, 5, 10, 0).getTime();
+    expect(fmtDate(launchDates(3, now).firstMonthOn)).toBe(fmtDate(new Date(2026, 11, 8, 10, 0).getTime()));
+    expect(fmtDate(launchDates(3, now).regularFrom)).toBe(fmtDate(new Date(2027, 0, 8, 10, 0).getTime()));
+    expect(fmtDate(launchDates(7, now).firstMonthOn)).toBe(fmtDate(new Date(2026, 11, 12, 10, 0).getTime()));
+    expect(fmtDate(launchDates(7, now).regularFrom)).toBe(fmtDate(new Date(2027, 0, 12, 10, 0).getTime()));
   });
 });
 

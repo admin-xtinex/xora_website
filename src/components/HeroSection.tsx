@@ -9,6 +9,8 @@ import { StoryDialog } from "./StoryDialog";
 import { TestAppButton } from "./TestAppDialog";
 import { Icon } from "./ui/Icon";
 import { MagneticButton } from "./ui/MagneticButton";
+import { useAuth } from "@/auth/AuthProvider";
+import { startHref } from "@/lib/redirects";
 import { Sparkline } from "./ui/Sparkline";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -22,6 +24,7 @@ export function HeroSection() {
   const section = useRef<HTMLElement>(null);
   const [overview, setOverview] = useState(false);
   const [story, setStory] = useState(false);
+  const { user } = useAuth();
   const reduce = useReducedMotion();
 
   // Pointer parallax: each layer moves by its own depth.
@@ -120,8 +123,8 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.9, ease: EASE }}
           >
-            <MagneticButton href={LINKS.getStarted}>
-              Get Started
+            <MagneticButton href={startHref(!!user)}>
+              {user ? "Go to my dashboard" : "Get Started"}
               <ArrowRight size={17} aria-hidden />
             </MagneticButton>
             <MagneticButton href={LINKS.futuresEdge} variant="ghost">

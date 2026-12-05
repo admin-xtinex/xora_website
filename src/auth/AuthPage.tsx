@@ -2,15 +2,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { BrandLockup } from "@/components/Header";
 import { linkClick, navigate } from "@/lib/router";
 import { useAuth } from "./AuthProvider";
+import { isCoursePath, safeNext, signInFor } from "@/lib/redirects";
 import "./auth.css";
 
 type Mode = "signin" | "signup" | "reset";
 
-// Where to go after signing in: ?next=/learn/futures-edge/t05, only paths on this site; otherwise the dashboard.
+// Where to go after signing in: ?next=/learn/futures-edge/t05 when a page sent the person here, otherwise the dashboard.
 export function nextPath() {
-  const n = new URLSearchParams(location.search).get("next") || "";
-  // Same-site paths only: "//host" and "/\\host" would leave the site.
-  return n.startsWith("/") && !n.startsWith("//") && !n.includes("\\") ? n : "/dashboard";
+  return safeNext(new URLSearchParams(location.search).get("next"));
 }
 
 const MESSAGES: Record<string, string> = {
@@ -42,7 +41,7 @@ export function AuthPage({ initial }: { initial: Mode }) {
   useEffect(() => {
     document.title = (mode === "signup" ? "Create your account" : mode === "reset" ? "Reset your password" : "Sign in") + " | XORA";
   }, [mode]);
-  // Already signed in (or sign-in finished): continue to the course.
+  // Already signed in (or sign-in finished): go to the page that asked for it, or the dashboard.
   useEffect(() => {
     if (ready && user) navigate(nextPath(), true);
   }, [ready, user]);
@@ -102,7 +101,11 @@ export function AuthPage({ initial }: { initial: Mode }) {
         <p className="auth-sub">
           {mode === "reset"
             ? "Enter your email and we will send you a link to choose a new password."
-            : "Sign in to watch the XORA Futures Edge lessons, practise and track your progress."}
+            : isCoursePath(nextPath().split(/[?#]/)[0])
+              ? "Sign in to watch the XORA Futures Edge lessons, practise and track your progress."
+              : mode === "signup"
+                ? "One account for the XORA website and app: your plan, your dashboard and the Futures Edge course."
+                : "Sign in to see your plan, your dashboard and the Futures Edge course."}
         </p>
 
         {mode !== "reset" ? (
@@ -179,7 +182,7 @@ export function AuthPage({ initial }: { initial: Mode }) {
 export function RequireAuth({ path, children }: { path: string; children: React.ReactNode }) {
   const { enabled, ready, user } = useAuth();
   useEffect(() => {
-    if (enabled && ready && !user) navigate("/signin?next=" + encodeURIComponent(path + location.search), true);
+    if (enabled && ready && !user) navigate(signInFor(path + location.search), true);
   }, [enabled, ready, user, path]);
   if (!enabled) return <>{children}</>;
   if (!ready || !user) {

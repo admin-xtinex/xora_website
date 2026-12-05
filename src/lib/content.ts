@@ -8,8 +8,8 @@ const COURSE = import.meta.env.VITE_FUTURES_EDGE_ENABLED === "true" ? "/learn/fu
 export const LINKS = {
   xtinex: "https://www.xtinex.com",
   contact: "mailto:info@xtinex.com",
-  // Every call to action lands on the course page; section links go to the home page.
-  getStarted: COURSE,
+  // "Get Started" is sign-up (signed-in people get their dashboard, see lib/redirects.ts); course links open the course.
+  getStarted: "/signup",
   course: COURSE,
   futuresEdge: "/#futures-edge",
   pricing: "/pricing",

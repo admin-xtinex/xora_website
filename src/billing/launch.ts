@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { navigate } from "@/lib/router";
+import { signInFor } from "@/lib/redirects";
 import { showToast } from "@/components/ui/Toast";
 import { BILLING_MODE } from "./catalog";
 import { CheckoutCancelledError, openRazorpaySubscriptionCheckout } from "./razorpay";
@@ -68,6 +69,27 @@ async function postJson<T>(url: string, token: string, body: unknown): Promise<T
 }
 
 /** Launch offer config + the signed-in customer's launch records, and the two actions (start, renew). */
+// ── Remembering "Start for ₹1" across sign-in ────────────────────────────────
+const PENDING_LAUNCH_KEY = "xora.pendingLaunch";
+const PENDING_LAUNCH_MAX_AGE = 30 * 60 * 1000;
+
+export function savePendingLaunch(tier: LaunchTier, now = Date.now()) {
+  try { sessionStorage.setItem(PENDING_LAUNCH_KEY, JSON.stringify({ tier, at: now })); } catch { /* they can click again */ }
+}
+/** Reads and removes the remembered plan, so the checkout opens at most once. */
+export function takePendingLaunch(now = Date.now()): LaunchTier | null {
+  try {
+    const raw = sessionStorage.getItem(PENDING_LAUNCH_KEY);
+    sessionStorage.removeItem(PENDING_LAUNCH_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw) as { tier?: unknown; at?: unknown };
+    if (typeof p?.tier !== "string" || !isLaunchTier(p.tier) || typeof p.at !== "number" || now - p.at > PENDING_LAUNCH_MAX_AGE) return null;
+    return p.tier;
+  } catch {
+    return null;
+  }
+}
+
 export function useLaunchOffer() {
   const { enabled, user, api } = useAuth();
   const [config, setConfig] = useState<LaunchConfig | null>(null);
@@ -127,7 +149,9 @@ export function useLaunchOffer() {
     async (tier: LaunchTier) => {
       if (pending) return;
       if (enabled && !user) {
-        navigate("/signin?next=" + encodeURIComponent("/pricing"));
+        // Sign in, come back to Pricing and the checkout for this plan opens by itself.
+        savePendingLaunch(tier);
+        navigate(signInFor("/pricing"));
         return;
       }
       setPending(tier);
@@ -196,6 +220,15 @@ export function useLaunchOffer() {
     },
     [pending, token, user],
   );
+
+  // Back on Pricing after signing in: continue the "Start for ₹1" / "Subscribe" that sent them to sign in (once).
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || !on || !user || !config || mine === null || location.pathname !== "/pricing") return;
+    resumed.current = true;
+    const tier = takePendingLaunch();
+    if (tier) void start(tier);
+  }, [on, user, config, mine, start]);
 
   const usedTiers = trialUsedTiers(mine);
   const anyTrial = !!config && (["starter", "trader", "pro"] as LaunchTier[]).some((t) => launchCardFor(config, t, usedTiers)?.kind === "trial");

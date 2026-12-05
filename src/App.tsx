@@ -9,6 +9,10 @@ import { IntelligenceLesson, intelligenceFromPath } from "./components/futures-e
 import { Header } from "./components/Header";
 import { HeroSection } from "./components/HeroSection";
 import { IntelligenceShowcaseSection } from "./components/IntelligenceShowcaseSection";
+import { LegalPage, NotFoundPage } from "./components/LegalPage";
+import { TestAppDialog } from "./components/TestAppDialog";
+import { TESTING } from "./lib/testing";
+import { PRIVACY, TERMS } from "./lib/legal";
 import { JourneySection } from "./components/JourneySection";
 import { StorySection } from "./components/StorySection";
 import { TrustNoticeSection } from "./components/TrustNoticeSection";
@@ -36,7 +40,13 @@ const TITLES: Record<string, string> = {
   "/course": "Futures Edge Course | XORA by XTINEX",
   "/pricing": "Pricing | XORA by XTINEX",
   "/account/subscription": "My Subscription | XORA",
+  "/privacy": "Privacy Policy | XORA by XTINEX",
+  "/terms": "Terms of Service | XORA by XTINEX",
+  "/test": "Test the XORA app | XORA by XTINEX",
+  "404": "Page not found | XORA",
 };
+
+const SITE_PAGES = ["/", "/course", "/pricing", "/account/subscription", "/privacy", "/terms", ...(TESTING.enabled ? [TESTING.path] : [])];
 
 function HomePage() {
   return (
@@ -99,7 +109,7 @@ function CourseRoutes({ path }: { path: string }) {
 }
 
 function SitePages({ path }: { path: string }) {
-  const page = path === "/course" || path === "/pricing" || path === "/account/subscription" ? path : "/";
+  const page = path === "/index.html" ? "/" : SITE_PAGES.includes(path) ? path : "404";
 
   useEffect(() => {
     document.title = TITLES[page];
@@ -110,7 +120,7 @@ function SitePages({ path }: { path: string }) {
   useLayoutEffect(() => {
     const id = location.hash ? decodeURIComponent(location.hash.slice(1)) : null;
     if (id || window.scrollY > 0) scrollToTarget(id, false);
-  }, [page]);
+  }, [page === "/test" ? "/" : page]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -119,12 +129,13 @@ function SitePages({ path }: { path: string }) {
       </a>
       <div className="ambient" aria-hidden />
       <Header />
-      <main id="main" key={page}>
+      <main id="main" key={page === "/test" ? "/" : page}>
         {page === "/course" ? <CoursePage /> : page === "/pricing" || page === "/account/subscription" ? (
           <Suspense fallback={<p role="status" className="container" style={{ padding: "140px 0" }}>Loading…</p>}>
             {page === "/pricing" ? <PricingPage /> : <AccountPage />}
           </Suspense>
-        ) : <HomePage />}
+        ) : page === "/privacy" ? <LegalPage doc={PRIVACY} /> : page === "/terms" ? <LegalPage doc={TERMS} /> : page === "404" ? <NotFoundPage /> : <HomePage />}
+        <TestAppDialog />
       </main>
       <Footer />
     </MotionConfig>

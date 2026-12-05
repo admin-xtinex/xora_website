@@ -12,4 +12,8 @@ interface ImportMetaEnv {
   readonly VITE_ADMIN_EMAILS?: string;
   /** "true" connects to the local Firebase emulators (testing only). */
   readonly VITE_FIREBASE_EMULATOR?: string;
+  /** Join page of the Google Group listed as testers on the Play closed-testing track. "Test the XORA app" stays hidden until set. */
+  readonly VITE_TESTERS_GROUP_URL?: string;
+  /** Android package name on Google Play (default com.xtinex.xora). */
+  readonly VITE_ANDROID_PACKAGE?: string;
 }

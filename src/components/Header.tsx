@@ -5,6 +5,7 @@ import { linkClick, usePath } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { MagneticButton } from "./ui/MagneticButton";
 import { AccountLinks, AccountMenu } from "@/auth/AccountMenu";
+import { TestAppButton } from "./TestAppDialog";
 
 // The course app (src/features/futures-edge) may only import from this file; it shows the account menu too.
 export { AccountMenu };
@@ -12,10 +13,9 @@ export { AccountMenu };
 export function BrandLockup() {
   return (
     <span className="lockup">
-      <img src="/brand/xtinex-x.png" alt="" width={44} height={28} decoding="async" />
-      <span className="lockup-xtinex">XTINEX</span>
+      <img className="lockup-wordmark" src="/brand/xora-wordmark.webp" alt="XORA" width={436} height={96} decoding="async" />
       <span className="lockup-rule" aria-hidden />
-      <span className="lockup-xora">XORA</span>
+      <span className="lockup-xtinex">XTINEX</span>
     </span>
   );
 }
@@ -30,7 +30,8 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [section, setSection] = useState<string>("home");
   const [open, setOpen] = useState(false);
-  const active = onCourse ? "course" : onPricing ? "pricing" : section;
+  const onHome = path === "/";
+  const active = onCourse ? "course" : onPricing ? "pricing" : onHome ? section : "";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -41,7 +42,7 @@ export function Header() {
 
   // Scroll highlight on the home page: the last section whose top has passed 40% of the viewport.
   useEffect(() => {
-    if (onCourse || onPricing) return;
+    if (!onHome) return;
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -64,7 +65,7 @@ export function Header() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [onCourse, onPricing]);
+  }, [onHome]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -135,6 +136,7 @@ export function Header() {
             {item.label}
           </a>
         ))}
+        <TestAppButton className="mobile-menu-test" onClick={close} />
         <AccountLinks onNavigate={close} />
         {!onCourse ? (
           <MagneticButton href={LINKS.getStarted} onClick={close}>

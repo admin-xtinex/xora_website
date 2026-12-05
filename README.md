@@ -24,6 +24,18 @@ npm run build    # typecheck + production build to dist/
 Charts and tickers on the page are illustrative (seeded data), not live market data.
 Animations respect `prefers-reduced-motion`; the hero video stays paused for reduced motion and Save-Data.
 
+### "Test the XORA app" (Google Play closed testing)
+
+The site can put anyone into the Android closed test: **Test the XORA app** (hero, final call to action,
+mobile menu, footer, and the shareable link `/test`) opens three steps: join the testers Google Group,
+accept the test on Google Play, install. One-time setup:
+
+1. Create a Google Group (e.g. `xora-testers@googlegroups.com`) and set **Who can join** to *Anyone on the web*.
+2. In Play Console → XORA (`com.xtinex.xora`) → Testing → Closed testing → Testers, choose **Google Groups**,
+   add the group's email, and roll a release out to that track.
+3. Put the group's join page in `.env.production` as `VITE_TESTERS_GROUP_URL` (e.g.
+   `https://groups.google.com/g/xora-testers`) and push. Until it is set the buttons stay hidden.
+
 ## Deploy
 
 `Dockerfile` builds the site and serves `dist/` with nginx on port 80 (`/health` for probes),

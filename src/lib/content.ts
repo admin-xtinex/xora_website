@@ -1,3 +1,4 @@
+import { TESTING } from "./testing";
 // All page copy lives here so wording can change without touching layout.
 
 // With the interactive course built in (VITE_FUTURES_EDGE_ENABLED), it is the course: every course link goes there
@@ -180,6 +181,7 @@ export const FOOTER = {
         { label: "Get Started", href: COURSE },
         { label: "Pricing", href: "/pricing" },
         { label: "My Subscription", href: "/account/subscription" },
+        ...(TESTING.enabled ? [{ label: "Test the XORA app", href: TESTING.path }] : []),
       ],
     },
     {
@@ -198,8 +200,8 @@ export const FOOTER = {
       links: [
         { label: "About XTINEX", href: "https://www.xtinex.com" },
         { label: "Contact", href: "mailto:info@xtinex.com" },
-        { label: "Privacy Policy", href: "https://www.xtinex.com/#contact" },
-        { label: "Terms of Service", href: "https://www.xtinex.com/#contact" },
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms of Service", href: "/terms" },
       ],
     },
   ],

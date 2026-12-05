@@ -3,9 +3,9 @@ import { APP_PLANS, BUNDLE_PRODUCT, COURSE_PRODUCT, FOUNDERS_CAMPAIGN, PERIOD_DA
 import { bundleQuote, campaignActive, campaignRemainingMs, courseQuote, inr, planQuote, quote } from "../pricing";
 
 const approved = {
-  starter: { weekly: [449, 299], monthly: [1499, 999] },
-  trader: { weekly: [849, 599], monthly: [2999, 1999] },
-  pro: { weekly: [1299, 899], monthly: [4499, 2999] },
+  starter: { weekly: [599, 59], monthly: [1999, 199] },
+  trader: { weekly: [2399, 239], monthly: [7999, 799] },
+  pro: { weekly: [4799, 479], monthly: [15999, 1599] },
 } as const;
 
 describe("catalogue", () => {
@@ -19,7 +19,7 @@ describe("catalogue", () => {
   });
   it("has the course and bundle prices", () => {
     expect([COURSE_PRODUCT.regular, COURSE_PRODUCT.launch]).toEqual([1999, 999]);
-    expect([BUNDLE_PRODUCT.regular, BUNDLE_PRODUCT.launch]).toEqual([4998, 2499]);
+    expect([BUNDLE_PRODUCT.regular, BUNDLE_PRODUCT.launch]).toEqual([9998, 1499]);
     expect(BUNDLE_PRODUCT.regular).toBe(COURSE_PRODUCT.regular + APP_PLANS.find((p) => p.planId === "trader")!.prices.monthly.regular);
   });
   it("recommends Trader only, and uses 7 / 30 day periods", () => {
@@ -35,18 +35,20 @@ describe("catalogue", () => {
 
 describe("quotes and savings", () => {
   it("shows the launch price with savings while the offer runs", () => {
-    expect(planQuote("trader", "monthly")).toEqual({ regular: 2999, price: 1999, launchApplied: true, savings: 1000, savingsPct: 33 });
-    expect(planQuote("starter", "weekly")).toMatchObject({ price: 299, savings: 150, savingsPct: 33 });
-    expect(planQuote("pro", "weekly")).toMatchObject({ price: 899, savings: 400, savingsPct: 31 });
+    expect(planQuote("trader", "monthly")).toEqual({ regular: 7999, price: 799, launchApplied: true, savings: 7200, savingsPct: 90 });
+    expect(planQuote("starter", "monthly")).toMatchObject({ price: 199, savings: 1800, savingsPct: 90 });
+    expect(planQuote("pro", "monthly")).toMatchObject({ price: 1599, savings: 14400, savingsPct: 90 });
+    expect(planQuote("starter", "weekly")).toMatchObject({ price: 59, savings: 540, savingsPct: 90 });
+    expect(planQuote("pro", "weekly")).toMatchObject({ price: 479, savings: 4320, savingsPct: 90 });
     expect(courseQuote()).toMatchObject({ price: 999, savings: 1000, savingsPct: 50 });
-    expect(bundleQuote()).toMatchObject({ price: 2499, savings: 2499, savingsPct: 50 });
+    expect(bundleQuote()).toMatchObject({ price: 1499, savings: 8499, savingsPct: 85 });
   });
   it("switches every price between weekly and monthly", () => {
-    expect(["starter", "trader", "pro"].map((p) => planQuote(p as "pro", "weekly").price)).toEqual([299, 599, 899]);
-    expect(["starter", "trader", "pro"].map((p) => planQuote(p as "pro", "monthly").price)).toEqual([999, 1999, 2999]);
+    expect(["starter", "trader", "pro"].map((p) => planQuote(p as "pro", "weekly").price)).toEqual([59, 239, 479]);
+    expect(["starter", "trader", "pro"].map((p) => planQuote(p as "pro", "monthly").price)).toEqual([199, 799, 1599]);
   });
   it("uses the regular price after the first period", () => {
-    expect(planQuote("trader", "monthly", { launchUsed: true })).toMatchObject({ price: 2999, launchApplied: false, savings: 0 });
+    expect(planQuote("trader", "monthly", { launchUsed: true })).toMatchObject({ price: 7999, launchApplied: false, savings: 0 });
   });
   it("uses regular prices when the campaign is off, not started or over", () => {
     const off = { ...FOUNDERS_CAMPAIGN, enabled: false };

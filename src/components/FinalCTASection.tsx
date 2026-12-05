@@ -1,4 +1,5 @@
-import { ArrowRight, BookOpen, CircleCheck, Tag } from "lucide-react";
+import { ArrowRight, BookOpen, CircleCheck, Smartphone, Tag } from "lucide-react";
+import { TestAppButton } from "./TestAppDialog";
 import { FINAL, LINKS } from "@/lib/content";
 import { MagneticButton } from "./ui/MagneticButton";
 import { Reveal } from "./ui/Reveal";
@@ -29,6 +30,10 @@ export function FinalCTASection() {
             See plans and launch prices
             <Tag size={17} aria-hidden />
           </MagneticButton>
+          <TestAppButton className="btn btn-ghost">
+            Test the XORA app
+            <Smartphone size={17} aria-hidden />
+          </TestAppButton>
           <MagneticButton href={LINKS.contact} variant="ghost">
             Talk to the XORA team
             <BookOpen size={17} aria-hidden />

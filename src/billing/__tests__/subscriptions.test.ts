@@ -27,7 +27,7 @@ describe("activation", () => {
   it("activates a weekly plan for exactly 7 days at the launch price, marked as a preview", () => {
     const c = activate(EMPTY_STATE, { productId: "starter", billingPeriod: "weekly" }, ctx());
     expect(c.outcome).toBe("activated");
-    expect(c.state.app).toMatchObject({ planId: "starter", billingPeriod: "weekly", activatedAt: T0, expiresAt: T0 + 7 * DAY, displayedOfferPriceINR: 299, regularPriceINR: 449 });
+    expect(c.state.app).toMatchObject({ planId: "starter", billingPeriod: "weekly", activatedAt: T0, expiresAt: T0 + 7 * DAY, displayedOfferPriceINR: 59, regularPriceINR: 599 });
     expect(c.records[0]).toMatchObject({ ...PREVIEW_MARKERS, status: "active_preview", amountCollected: 0, isRealPurchase: false, campaignId: "founders-launch" });
     expect(appStatus(c.state.app, T0)).toBe("active_preview");
     expect(daysLeft(c.state.app!.expiresAt, T0)).toBe(7);
@@ -56,7 +56,7 @@ describe("upgrade, downgrade, cancel, renew", () => {
     expect(s.app).toMatchObject({ planId: "pro", activatedAt: T0 + 5 * DAY, expiresAt: T0 + 35 * DAY });
     expect(records.map((r) => r.status)).toEqual(["superseded", "active_preview"]);
     // Second period of an app plan: regular price.
-    expect(records[1].displayedOfferPriceINR).toBe(4499);
+    expect(records[1].displayedOfferPriceINR).toBe(15999);
   });
   it("treats weekly to monthly as an upgrade and monthly to weekly as a scheduled change", () => {
     const up = runAll([(s) => activate(s, { productId: "trader", billingPeriod: "weekly" }, ctx()), (s) => activate(s, { productId: "trader", billingPeriod: "monthly" }, ctx(T0 + DAY))]);
@@ -73,7 +73,7 @@ describe("upgrade, downgrade, cancel, renew", () => {
       (s) => renew(s, ctx(end + 1)),
     ]);
     expect(outcomes).toEqual(["activated", "scheduled_downgrade", "blocked", "renewed"]);
-    expect(s.app).toMatchObject({ planId: "starter", billingPeriod: "weekly", expiresAt: end + 1 + 7 * DAY, displayedOfferPriceINR: 449 });
+    expect(s.app).toMatchObject({ planId: "starter", billingPeriod: "weekly", expiresAt: end + 1 + 7 * DAY, displayedOfferPriceINR: 599 });
     expect(records.map((r) => [r.planId, r.status])).toEqual([["pro", "expired"], ["starter", "active_preview"]]);
   });
   it("keeps access after cancelling until expiry, then there is no plan", () => {
@@ -128,7 +128,7 @@ describe("course and bundle", () => {
     expect(c.state.app).toMatchObject({ planId: "trader", billingPeriod: "monthly", viaBundle: true, expiresAt: T0 + 30 * DAY });
     expect(c.records).toHaveLength(2);
     expect(new Set(c.records.map((r) => r.bundleId)).size).toBe(1);
-    expect(c.records.reduce((a, r) => a + r.displayedOfferPriceINR, 0)).toBe(2499);
+    expect(c.records.reduce((a, r) => a + r.displayedOfferPriceINR, 0)).toBe(1499);
     expect(c.records.every((r) => r.amountCollected === 0 && !r.isRealPurchase && r.purchasedProductId === "bundle")).toBe(true);
   });
   it("refuses a bundle that would replace Pro, without changing anything", () => {
@@ -160,7 +160,7 @@ describe("analytics", () => {
     expect(a.courseActivations).toBe(1);
     expect(a.courseOwners).toBe(2);
     expect(a.actualRevenueINR).toBe(0);
-    expect(a.potentialValueINR).toBe(999 + 1999 + 2999 + 999 + 2499);
+    expect(a.potentialValueINR).toBe(199 + 799 + 1599 + 999 + 1499);
     expect(a.nonPreviewRecords).toBe(0);
     expect(subscriptionAnalytics(subs, ents, T0 + 31 * DAY).expiredPlans).toBe(4);
   });

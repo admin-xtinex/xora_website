@@ -41,13 +41,13 @@ describe("pricing page", () => {
     mount(<PricingPage />);
     await waitFor(() => expect(probe().ready).toBe(true));
     const trader = screen.getByRole("article", { name: "XORA Trader" });
-    expect(within(trader).getByText("₹1,999")).toBeTruthy();
-    expect(within(trader).getByText("₹2,999")).toBeTruthy();
+    expect(within(trader).getByText("₹799")).toBeTruthy();
+    expect(within(trader).getByText("₹7,999")).toBeTruthy();
     expect(within(trader).getByText("Recommended")).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: "Weekly" }));
-    expect(within(trader).getByText("₹599")).toBeTruthy();
-    expect(within(screen.getByRole("article", { name: "XORA Starter" })).getByText("₹299")).toBeTruthy();
-    expect(within(screen.getByRole("article", { name: "XORA Pro" })).getByText("₹899")).toBeTruthy();
+    expect(within(trader).getByText("₹239")).toBeTruthy();
+    expect(within(screen.getByRole("article", { name: "XORA Starter" })).getByText("₹59")).toBeTruthy();
+    expect(within(screen.getByRole("article", { name: "XORA Pro" })).getByText("₹479")).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Weekly" }).getAttribute("aria-checked")).toBe("true");
   });
 

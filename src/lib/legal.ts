@@ -19,7 +19,7 @@ export const PRIVACY: LegalDoc = {
         "Your account: the email address and name you sign in with, whether you used email and password or Google, when the account was created, when you last visited and how many times you have signed in. Sign-in is handled by Firebase Authentication (Google); we never see your Google password.",
         "Your course activity: which lessons and checkpoints you open, how far you get into each lesson video (start, 25%, 50%, 75%, finished), which lessons you complete, and your best quiz scores and number of attempts.",
         "Plan records: if you activate a plan or the course in Preview Mode, the plan, billing period and dates. Preview Mode takes no payment, and we never ask for card, UPI or bank details.",
-        "Closed testing: if you join the XORA Android test, the Google account email you choose is added to the XORA testers Google Group, so that Google Play lets that account install the test version.",
+        "Closed testing: if you join the XORA Android test, you join the XORA testers Google Group with a Google account of your choice. Google Groups shows us that account's email address and name, and Google Play uses the membership to let that account install the test version.",
         "Your browser: course progress and a few settings are kept in your browser's local storage so the course remembers where you were.",
       ],
     },

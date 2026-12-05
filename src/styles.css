@@ -2289,3 +2289,106 @@
   flex-wrap: wrap;
   gap: 0.8rem;
 }
+
+/* ---------- test the XORA app (closed testing) ---------- */
+
+.mobile-menu .mobile-menu-test {
+  padding: 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  background: none;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  text-align: left;
+  color: var(--color-cyan);
+  cursor: pointer;
+}
+.test-dialog {
+  width: min(560px, calc(100vw - 24px));
+}
+.test-card {
+  position: relative;
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  padding: clamp(1.5rem, 4vw, 2.2rem);
+  border-radius: 22px;
+  border: 1px solid rgba(130, 160, 255, 0.25);
+  box-shadow: 0 40px 120px -30px rgba(79, 70, 229, 0.7);
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgba(168, 85, 247, 0.14), transparent 70%),
+    radial-gradient(70% 50% at 0% 100%, rgba(62, 203, 255, 0.1), transparent 70%),
+    #050816;
+}
+.test-card h2 {
+  margin: 0.5rem 3rem 0.6rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.test-intro {
+  margin: 0 0 1.4rem;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.test-steps {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.test-steps li {
+  display: flex;
+  gap: 0.9rem;
+  padding: 1rem;
+  border-radius: 16px;
+  border: 1px solid var(--color-line);
+  background: rgba(10, 14, 30, 0.55);
+  transition: border-color 300ms ease;
+}
+.test-steps li.is-done {
+  border-color: rgba(62, 203, 255, 0.4);
+}
+.test-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(62, 203, 255, 0.45);
+  color: var(--color-cyan);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.test-steps li.is-done .test-num {
+  background: rgba(62, 203, 255, 0.15);
+}
+.test-steps h3 {
+  margin: 0.2rem 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.test-steps p {
+  margin: 0 0 0.8rem;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.test-action {
+  min-height: 2.6rem;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.9rem;
+}
+.test-note {
+  margin: 1.2rem 0 0;
+  color: var(--color-faint);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.test-note a {
+  color: var(--color-muted);
+}

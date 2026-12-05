@@ -5,6 +5,7 @@ import { linkClick, usePath } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { MagneticButton } from "./ui/MagneticButton";
 import { AccountLinks, AccountMenu } from "@/auth/AccountMenu";
+import { TestAppButton } from "./TestAppDialog";
 
 // The course app (src/features/futures-edge) may only import from this file; it shows the account menu too.
 export { AccountMenu };
@@ -135,6 +136,7 @@ export function Header() {
             {item.label}
           </a>
         ))}
+        <TestAppButton className="mobile-menu-test" onClick={close} />
         <AccountLinks onNavigate={close} />
         {!onCourse ? (
           <MagneticButton href={LINKS.getStarted} onClick={close}>

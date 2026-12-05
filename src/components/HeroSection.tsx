@@ -1,11 +1,12 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { motion, type MotionValue, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { ArrowRight, BookOpen, Play } from "lucide-react";
+import { ArrowRight, BookOpen, Play, Smartphone } from "lucide-react";
 import { HERO, LINKS } from "@/lib/content";
 import { linkClick } from "@/lib/router";
 import { HeroScene } from "./HeroScene";
 import { OverviewDialog } from "./OverviewDialog";
 import { StoryDialog } from "./StoryDialog";
+import { TestAppButton } from "./TestAppDialog";
 import { Icon } from "./ui/Icon";
 import { MagneticButton } from "./ui/MagneticButton";
 import { Sparkline } from "./ui/Sparkline";
@@ -139,6 +140,12 @@ export function HeroSection() {
               </span>
               First user story
             </button>
+            <TestAppButton className="btn btn-link">
+              <span className="play-ring">
+                <Smartphone size={13} aria-hidden />
+              </span>
+              Test the XORA app
+            </TestAppButton>
           </motion.div>
         </motion.div>
 

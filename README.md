@@ -46,7 +46,11 @@ One-time setup:
    | `TESTERS_SA_KEY_JSON` | the key JSON (or its base64) of a service account allowed to add members to that group |
    | `TESTERS_ADMIN_SUBJECT` | only with domain-wide delegation: the Workspace admin to act as |
 
-   Copying these from the Goti Striker Static Web App reuses its group and service account as they are.
+   **Or copy Goti Striker's settings unchanged**: its names are read too (`GOOGLE_CLIENT_ID`,
+   `GOTI_TESTER_GROUP_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`,
+   `GOOGLE_WORKSPACE_ADMIN_EMAIL`). In the portal open `gotixtinex` → Environment variables → Advanced edit, copy
+   those five entries, paste them into `xora-website`'s Advanced edit, and Apply. `/api/testers/config` lists any
+   setting still missing (names only).
    The service account needs either a Workspace **Groups Admin** role, or domain-wide delegation for
    `https://www.googleapis.com/auth/admin.directory.group.member` plus `TESTERS_ADMIN_SUBJECT`.
 

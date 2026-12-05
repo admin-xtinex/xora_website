@@ -18,6 +18,25 @@ describe("testers endpoint config", () => {
   });
 });
 
+describe("Goti Striker's setting names", () => {
+  it("reads them so Goti's settings can be copied over unchanged", () => {
+    const c = testersConfig({
+      GOOGLE_CLIENT_ID: "989.apps.googleusercontent.com",
+      GOTI_TESTER_GROUP_EMAIL: "testers@xtinex.com",
+      GOOGLE_SERVICE_ACCOUNT_CLIENT_EMAIL: "sa@x.iam.gserviceaccount.com",
+      GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\\nabc\\n-----END PRIVATE KEY-----\\n",
+      GOOGLE_WORKSPACE_ADMIN_EMAIL: "info@xtinex.com",
+    });
+    expect(c.enabled).toBe(true);
+    expect(c.missing).toEqual([]);
+    expect(c.adminSubject).toBe("info@xtinex.com");
+    expect(JSON.parse(c.keyJson)).toEqual({ client_email: "sa@x.iam.gserviceaccount.com", private_key: "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n" });
+  });
+  it("names what is missing, never values", () => {
+    expect(testersConfig({ GOOGLE_CLIENT_ID: "x" }).missing).toHaveLength(2);
+  });
+});
+
 describe("POST /api/testers/join", () => {
   const cfg = testersConfig(ENV);
   const verify = async (c: string) => (c === "good-credential-0123456789" ? { email: "pat@gmail.com", name: "Pat" } : null);

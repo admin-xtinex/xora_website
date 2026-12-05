@@ -196,3 +196,34 @@ app.http("launch-renew", {
     }
   },
 });
+
+app.http("launch-mine", {
+  methods: ["GET"],
+  authLevel: "anonymous",
+  route: "launch/mine",
+  handler: async (request) => {
+    try {
+      const user = await verifyRequestUser(request);
+      if (!user) return json(401, { message: "Sign in to continue." });
+      const snap = await getDb().collection(COLL).where("uid", "==", user.uid).get();
+      const items = snap.docs
+        .map((d) => d.data())
+        // Links created but never paid are noise for the customer.
+        .filter((r) => r.status !== "created" || Date.now() - (r.createdAt || 0) < 30 * 60 * 1000)
+        .map((r) => ({
+          subscriptionId: r.subscriptionId,
+          kind: r.kind || "launch",
+          tier: r.tier,
+          status: r.status,
+          startAt: r.startAt ?? null,
+          chargeAt: r.chargeAt ?? null,
+          renewalSubscriptionId: r.renewalSubscriptionId ?? null,
+          createdAt: r.createdAt ?? 0,
+        }))
+        .sort((a, b) => b.createdAt - a.createdAt);
+      return json(200, { items });
+    } catch (err) {
+      return json(500, { message: err instanceof Error ? err.message : "Could not load your launch offer." });
+    }
+  },
+});

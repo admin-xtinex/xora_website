@@ -8,6 +8,7 @@ import { useEntitlements } from "./EntitlementProvider";
 import { getPlan, inr, periodLabel, planQuote } from "./pricing";
 import { appStatus, cancel, daysLeft, hasCourse, keepCurrent, renew, type Change } from "./subscriptions";
 import type { EntitlementState, SubscriptionRecord } from "./types";
+import { LaunchStatus } from "./LaunchStatus";
 import "./pricing.css";
 
 const fmt = (n: number | null) => (n == null ? "No expiry" : new Date(n).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }));
@@ -79,6 +80,8 @@ export function AccountPage() {
             {error} <button type="button" className="pr-buy pr-buy-ghost" style={{ width: "auto", minHeight: 36, marginLeft: 8 }} onClick={reload}><RefreshCw size={14} aria-hidden /> Retry</button>
           </p>
         ) : null}
+
+        <LaunchStatus />
 
         <section className="acc-card" aria-labelledby="acc-plan">
           <h2 id="acc-plan">

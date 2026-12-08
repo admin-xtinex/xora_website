@@ -39,6 +39,7 @@ export function PricingPage() {
   const launch = useLaunchOffer();
   const [period, setPeriod] = useState<BillingPeriod>("monthly");
   const [pending, setPending] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const now = Date.now();
   const offer = campaignActive(FOUNDERS_CAMPAIGN, now);
   const remaining = campaignRemainingMs(FOUNDERS_CAMPAIGN, now);
@@ -125,7 +126,7 @@ export function PricingPage() {
             const lp = card?.kind === "trial" ? card : null;
             const mp = card?.kind === "monthly" ? card : null;
             return (
-              <article key={plan.planId} className={`pr-card${plan.recommended ? " is-rec" : ""}`} aria-labelledby={`plan-${plan.planId}`}>
+              <article key={plan.planId} className={`pr-card${plan.recommended ? " is-rec" : ""}${expanded[plan.planId] ? " is-open" : ""}`} aria-labelledby={`plan-${plan.planId}`}>
                 {plan.badge || (plan.recommended ? "Recommended" : null) ? (
                   <span className={`pr-badge${plan.planId === "pro" ? " pr-badge-limited" : ""}`}>{plan.badge ?? "Recommended"}</span>
                 ) : null}
@@ -157,7 +158,11 @@ export function PricingPage() {
                 )}
                 {!lp && !mp && q.launchApplied ? <p className="pr-note">{FOUNDERS_CAMPAIGN.label} for your first {periodLabel(period)}; then {inr(q.regular)} / {periodLabel(period)}.</p> : null}
                 {plan.allocationNote ? <p className="pr-note pr-allocation">{plan.allocationNote}</p> : null}
-                <ul className="pr-feats">
+                <button type="button" className="pr-more-toggle" aria-expanded={!!expanded[plan.planId]} aria-controls={`feats-${plan.planId}`}
+                  onClick={() => setExpanded((e) => ({ ...e, [plan.planId]: !e[plan.planId] }))}>
+                  {expanded[plan.planId] ? "Hide details" : "More details"}
+                </button>
+                <ul className="pr-feats" id={`feats-${plan.planId}`}>
                   {PLAN_FEATURES.map((f) => {
                     const v = f.values[plan.planId];
                     if (v === false) return null;

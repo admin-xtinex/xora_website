@@ -68,6 +68,28 @@
 .pr-buy:disabled { opacity: 0.6; cursor: progress; }
 .pr-buy-ghost { background: rgba(238, 241, 247, 0.06); color: #eef1f7; border: 1px solid rgba(238, 241, 247, 0.18); }
 .pr-current { margin: 0; min-height: 50px; display: grid; place-items: center; border-radius: 14px; border: 1px dashed rgba(110, 231, 183, 0.5); color: #6ee7b7; font-weight: 700; }
+/* Mobile only: compact plan cards, feature list behind "More details". Desktop unchanged. */
+.pr-more-toggle { display: none; }
+@media (max-width: 700px) {
+  .pr-plans { gap: 22px; }
+  .pr-card { gap: 6px; padding: 16px 16px 14px; border-radius: 18px; }
+  .pr-card h3 { font-size: 18px; }
+  .pr-tag { margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pr-card.is-open .pr-tag { white-space: normal; }
+  .pr-price b { font-size: 26px; }
+  .pr-price s { font-size: 14px; }
+  .pr-price em { flex-basis: auto; font-size: 12px; }
+  .pr-plans { gap: 20px; }
+  .pr-more-toggle { min-height: 24px !important; }
+  .pr-price span { font-size: 13px; }
+  .pr-buy, .pr-current { min-height: 42px; font-size: 15px; }
+  .pr-more-toggle { display: block; align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--color-cyan);
+    font: 700 13px/1 "Manrope", system-ui, sans-serif; cursor: pointer; }
+  .pr-card:not(.is-open) .pr-feats,
+  .pr-card:not(.is-open) .pr-steps,
+  .pr-card:not(.is-open) .pr-note,
+  .pr-card:not(.is-open) .pr-trial-fine { display: none; }
+}
 .pr-fine { margin: 18px auto 0; max-width: 760px; text-align: center; color: var(--color-faint); font-size: 13px; line-height: 1.5; }
 
 .pr-course-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }

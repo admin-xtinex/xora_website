@@ -37,22 +37,26 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("pricing page", () => {
-  it("shows launch and regular monthly prices; weekly billing is hidden while the launch offer runs", async () => {
+  it("shows launch and regular prices and switches weekly / monthly without reloading", async () => {
     mount(<PricingPage />);
     await waitFor(() => expect(probe().ready).toBe(true));
-    const trader = screen.getByRole("article", { name: "XORA Trader" });
-    expect(within(trader).getByText("₹3,999")).toBeTruthy();
-    expect(within(trader).getByText("₹7,999")).toBeTruthy();
-    expect(within(trader).getByText("Recommended")).toBeTruthy();
-    expect(within(screen.getByRole("article", { name: "XORA Starter" })).getByText("₹999")).toBeTruthy();
-    expect(within(screen.getByRole("article", { name: "XORA Pro" })).getByText("₹19,999")).toBeTruthy();
-    expect(screen.queryByRole("radio", { name: "Weekly" })).toBeNull();
+    const plus = screen.getByRole("article", { name: "XORA Plus" });
+    expect(within(plus).getByText("₹999")).toBeTruthy();
+    expect(within(plus).getByText("₹2,999")).toBeTruthy();
+    expect(within(plus).getByText("Recommended")).toBeTruthy();
+    expect(within(screen.getByRole("article", { name: "XORA Essential" })).getByText("₹499")).toBeTruthy();
+    expect(within(screen.getByRole("article", { name: "XORA Ultimate" })).getByText("₹14,999")).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Weekly" }));
+    expect(within(plus).getByText("₹1")).toBeTruthy();
+    expect(within(screen.getByRole("article", { name: "XORA Essential" })).getByText("₹1")).toBeTruthy();
+    expect(within(screen.getByRole("article", { name: "XORA Ultimate" })).getByText("₹1,499")).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Weekly" }).getAttribute("aria-checked")).toBe("true");
   });
 
   it("Buy Now activates the plan once, shows the preview message and opens the dashboard", async () => {
     mount(<PricingPage />);
     await waitFor(() => expect(probe().ready).toBe(true));
-    const btn = within(screen.getByRole("article", { name: "XORA Trader" })).getByRole("button", { name: "Buy Now" });
+    const btn = within(screen.getByRole("article", { name: "XORA Plus" })).getByRole("button", { name: "Buy Now" });
     await act(async () => {
       fireEvent.click(btn);
       fireEvent.click(btn);
@@ -66,7 +70,7 @@ describe("pricing page", () => {
     expect(location.pathname).toBe("/dashboard");
   });
 
-  it("the bundle grants the course and Trader, and both survive a page refresh", async () => {
+  it("the bundle grants the course and Plus, and both survive a page refresh", async () => {
     const first = mount(<PricingPage />);
     await waitFor(() => expect(probe().ready).toBe(true));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Buy the Starter Pack" })));
@@ -75,7 +79,7 @@ describe("pricing page", () => {
     // "Refresh": a fresh provider reads the saved state.
     mount(<AccountPage />);
     await waitFor(() => expect(probe()).toMatchObject({ ready: true, plan: "trader", course: true }));
-    expect(await screen.findByText("XORA Trader")).toBeTruthy();
+    expect(await screen.findByText("XORA Plus")).toBeTruthy();
     expect(screen.getByText("Complete Starter Pack")).toBeTruthy();
   });
 });
@@ -89,7 +93,7 @@ describe("my subscription", () => {
     localStorage.clear();
     mount(<PricingPage />);
     await waitFor(() => expect(probe().ready).toBe(true));
-    await act(async () => fireEvent.click(within(screen.getByRole("article", { name: "XORA Starter" })).getByRole("button", { name: "Buy Now" })));
+    await act(async () => fireEvent.click(within(screen.getByRole("article", { name: "XORA Essential" })).getByRole("button", { name: "Buy Now" })));
     await waitFor(() => expect(probe().plan).toBe("starter"));
     cleanup();
     mount(<AccountPage />);

@@ -57,7 +57,6 @@ to honour plans, it should read entitlements from a trusted source, never from t
 
 - Read `entitlements/{uid}.app` via the Admin SDK (or a backend endpoint) — fields `planId`, `status`, `expiresAt`,
   `isRealPurchase`.
-- Decide in the app which features a plan allows (auto-trading eligibility for all paid plans, proposed concurrent
-  limits 2 / 5 / 10 once verified with the engine). Keep stop-loss, emergency stop and account security in every tier.
+- Decide in the app which features a plan allows (`starter` = XORA Essential: signals + full demo; `trader` = XORA Plus: direct 1-device Binance manual/active control + full demo; `pro` = XORA Ultimate: all features + 24/7 live auto-trading on dedicated resources without restrictive 2-trade caps). Keep stop-loss, emergency stop and account security in every tier.
 - Activation of a plan on the website must never start, modify or stop a live trade.
 - Until payments exist, treat preview entitlements as preview (e.g. demo-only or explicit preview flags in the app).

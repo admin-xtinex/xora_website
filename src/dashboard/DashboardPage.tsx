@@ -110,7 +110,7 @@ export function DashboardPage() {
             </dl>
           ) : (
             <p className="acc-who">
-              You are on a free account. Try XORA Starter or XORA Trader for ₹1 for 7 days, or choose XORA Pro.
+              You are on a free account. Try XORA Essential or XORA Plus for ₹1 for 7 days, or choose XORA Ultimate.
             </p>
           )}
           <div className="acc-actions">
@@ -147,12 +147,12 @@ export function DashboardPage() {
                 {planId === "pro" || planId === "trader" ? (
                   <>
                     <b>Connect Binance in the app</b>
-                    <span>{planId === "pro" ? "Pro can trade automatically once the app supports and authorises it." : "Trader sends signals that you confirm yourself."}</span>
+                    <span>{planId === "pro" ? "Ultimate unlocks 24/7 Binance auto-trading on dedicated resources." : "Plus connects 1 device directly to Binance for 1-click orders and auto-import."}</span>
                   </>
                 ) : (
                   <>
-                    <b>Try guided demo trading</b>
-                    <span>{planId ? "Starter runs in demo only: no exchange account needed." : "Every plan includes demo trading."}</span>
+                    <b>Analyze signals &amp; practise in Demo</b>
+                    <span>{planId ? "Essential covers 3-engine AI signals and full Demo trading across all modes." : "Every plan includes full Demo trading."}</span>
                   </>
                 )}
               </div>
@@ -198,7 +198,7 @@ export function DashboardPage() {
                     </a>
                   ) : !planId ? (
                     typeof f.best === "string" ? (
-                      <a className="dash-upsell" href="/pricing" onClick={linkClick("/pricing")}>Up to XORA Pro: {f.best}</a>
+                      <a className="dash-upsell" href="/pricing" onClick={linkClick("/pricing")}>Up to XORA Ultimate: {f.best}</a>
                     ) : (
                       <span>Included in every plan</span>
                     )

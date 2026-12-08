@@ -9,7 +9,7 @@
     "name": "XORA FOUNDERS LAUNCH OFFER",
     "headline": "Trade Smarter. Learn Better. Launch for Less.",
     "label": "Founders launch price",
-    "description": "Launch prices for the first period of any plan, the complete course and the Starter Pack.",
+    "description": "₹1 for 7 days on Essential & Plus, plus launch pricing on first monthly plans, the course and the Starter Pack.",
     "enabled": true,
     "startsAt": null,
     "endsAt": null,
@@ -20,13 +20,13 @@
   "plans": [
     {
       "planId": "starter",
-      "planName": "XORA Starter",
+      "planName": "XORA Essential",
       "productType": "app_subscription",
-      "tagline": "For beginners and paper traders.",
+      "tagline": "AI signals & market analysis for manual trading.",
       "rank": 1,
       "prices": {
-        "weekly": { "regular": 599, "launch": 59 },
-        "monthly": { "regular": 2999, "launch": 999 }
+        "weekly": { "regular": 299, "launch": 1 },
+        "monthly": { "regular": 999, "launch": 499 }
       },
       "concurrentTrades": 0,
       "displayOrder": 1,
@@ -35,34 +35,37 @@
     },
     {
       "planId": "trader",
-      "planName": "XORA Trader",
+      "planName": "XORA Plus",
       "productType": "app_subscription",
-      "tagline": "For active manual and alert traders.",
+      "tagline": "Direct 1-device Binance integration & active protection.",
       "rank": 2,
       "prices": {
-        "weekly": { "regular": 2399, "launch": 239 },
-        "monthly": { "regular": 7999, "launch": 3999 }
+        "weekly": { "regular": 899, "launch": 1 },
+        "monthly": { "regular": 2999, "launch": 999 }
       },
-      "concurrentTrades": 5,
+      "concurrentTrades": 0,
       "displayOrder": 2,
       "enabled": true,
       "campaignId": "founders-launch",
-      "recommended": true
+      "recommended": true,
+      "badge": "Recommended"
     },
     {
       "planId": "pro",
-      "planName": "XORA Pro",
+      "planName": "XORA Ultimate",
       "productType": "app_subscription",
-      "tagline": "For full-automation futures traders.",
+      "tagline": "All features with dedicated 24/7 Binance live auto-trading.",
       "rank": 3,
       "prices": {
-        "weekly": { "regular": 4799, "launch": 479 },
-        "monthly": { "regular": 19999, "launch": 8999 }
+        "weekly": { "regular": 4499, "launch": 1499 },
+        "monthly": { "regular": 14999, "launch": 4999 }
       },
-      "concurrentTrades": 10,
+      "concurrentTrades": 0,
       "displayOrder": 3,
       "enabled": true,
-      "campaignId": "founders-launch"
+      "campaignId": "founders-launch",
+      "badge": "Limited Seats Only",
+      "allocationNote": "Dedicated low-latency compute & execution resources are allocated per trader for 24/7 Binance live auto-trading. Seats are strictly limited to protect execution speed and reliability."
     }
   ],
   "course": {
@@ -78,7 +81,7 @@
     "productId": "bundle",
     "name": "XORA Complete Starter Pack",
     "productType": "bundle",
-    "regular": 9998,
+    "regular": 4998,
     "launch": 1499,
     "enabled": true,
     "campaignId": "founders-launch",

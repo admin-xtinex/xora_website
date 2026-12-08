@@ -197,7 +197,7 @@ export const REFUND: LegalDoc = {
     `This policy explains cancellations and refunds for purchases made on xora.xtinex.com, operated by ${MERCHANT.legalName} (${MERCHANT.address}).`,
   sections: [
     {
-      heading: "App subscriptions (XORA Starter, Trader, and Pro)",
+      heading: "App subscriptions (XORA Essential, Plus, and Ultimate)",
       items: [
         "You can cancel your subscription at any time from My Subscription (/account/subscription) or by emailing info@xtinex.com.",
         "Cancelling stops the next billing period. Your plan access remains active until the end of your current 7-day (weekly) or 30-day (monthly) period.",

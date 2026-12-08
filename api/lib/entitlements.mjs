@@ -335,7 +335,7 @@ export function buildPaidFulfillment({ order, paymentId, beforeState, now = Date
     nextLaunch.app = true;
     nextLaunch.course = true;
     outcome = "bundle_activated";
-    message = "The Complete Starter Pack is active: the full course and one month of XORA Trader.";
+    message = "The Complete Starter Pack is active: the full course and one month of XORA Plus.";
   } else {
     const plan = getPlan(productId);
     const subId = newId();

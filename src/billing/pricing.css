@@ -45,6 +45,8 @@
 @media (min-width: 981px) { .pr-card.is-rec { transform: translateY(-8px); } }
 .pr-badge { position: absolute; top: -12px; left: 22px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
   background: linear-gradient(90deg, #3ecbff, #a855f7); color: #02030a; font: 800 12px/1 "Manrope", system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.pr-badge-limited { background: linear-gradient(90deg, #fbbf24, #f59e0b); color: #02030a; }
+.pr-allocation { color: #fcd34d !important; background: rgba(251, 191, 36, 0.08); padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(251, 191, 36, 0.22); }
 .pr-badge-inline { position: static; margin-bottom: 10px; }
 .pr-card h3 { margin: 0; font: 700 22px/1.2 "Outfit", "Manrope", system-ui, sans-serif; }
 .pr-tag { margin: -6px 0 0; color: var(--color-muted); font-size: 15px; }

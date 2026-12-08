@@ -21,10 +21,10 @@ describe("sign-in destination", () => {
 });
 
 describe("featureLadder (Upgrade to use additional features)", () => {
-  it("offers Trader / Pro upgrades to a Starter account", () => {
+  it("offers Plus / Ultimate upgrades to an Essential account", () => {
     const l = featureLadder("starter");
     const binance = l.find((f) => f.id === "binance")!;
-    expect(binance.mine).toBe("None (standalone app only)");
+    expect(binance.mine).toBe("None (trade manually on Binance with XORA signals)");
     expect(binance.upgradeTo).toBe("trader");
     expect(l.find((f) => f.id === "demo")!.upgradeTo).toBeNull();
   });
@@ -43,9 +43,9 @@ describe("launch subscription → the user's plan", () => {
   const startS = now / 1000 + 7 * 86400;
   const record = { subscriptionId: "sub_1", uid: "u1", tier: "trader", kind: "launch" as const, startAt: startS * 1000 };
 
-  it("grants Trader through the trial and the launch month, and marks the launch offer used", () => {
+  it("grants Plus through the trial and the launch month, and marks the launch offer used", () => {
     const doc = buildLaunchEntitlementDoc({ record, sub: { id: "sub_1", start_at: startS }, paymentId: "pay_1", plan: LAUNCH.plans.trader, beforeState: EMPTY, now });
-    expect(doc.app).toMatchObject({ planId: "trader", status: "active", isRealPurchase: true, displayedOfferPriceINR: 3999, regularPriceINR: 7999, subscriptionId: "sub_1" });
+    expect(doc.app).toMatchObject({ planId: "trader", status: "active", isRealPurchase: true, displayedOfferPriceINR: 999, regularPriceINR: 2999, subscriptionId: "sub_1" });
     expect(doc.app.launch.trialEndsAt).toBe(startS * 1000);
     expect(doc.app.expiresAt).toBeGreaterThan(startS * 1000 + 27 * DAY);
     expect(doc.launchUsed.app).toBe(true);
@@ -61,12 +61,12 @@ describe("launch subscription → the user's plan", () => {
   });
 });
 
-describe("Pro (no trial) → the user's plan", () => {
-  it("is recorded as ₹8,999 monthly with no trial dates", () => {
+describe("Ultimate (no trial) → the user's plan", () => {
+  it("is recorded as ₹4,999 monthly with no trial dates", () => {
     const now = Date.UTC(2026, 11, 5, 9, 0, 0);
     const record = { subscriptionId: "sub_pro", uid: "u1", tier: "pro", kind: "launch" as const, startAt: now };
     const doc = buildLaunchEntitlementDoc({ record, sub: { id: "sub_pro", start_at: now / 1000, current_end: (now + 31 * DAY) / 1000 }, paymentId: "pay_1", plan: LAUNCH.plans.pro, beforeState: EMPTY, now });
-    expect(doc.app).toMatchObject({ planId: "pro", displayedOfferPriceINR: 8999, regularPriceINR: 19999, campaignId: "launch-monthly", amountCollected: 8999 });
+    expect(doc.app).toMatchObject({ planId: "pro", displayedOfferPriceINR: 4999, regularPriceINR: 14999, campaignId: "launch-monthly", amountCollected: 4999 });
     expect(doc.app.launch).toEqual({ kind: "monthly", trialEndsAt: null, firstMonthEndsAt: null, regularFrom: null });
     expect(doc.app.expiresAt).toBe(now + 31 * DAY);
   });

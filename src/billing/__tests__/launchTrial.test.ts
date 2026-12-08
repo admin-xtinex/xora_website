@@ -23,24 +23,25 @@ describe("launch offer config", () => {
       expect(l, p.planId).toBeTruthy();
       expect(l.regularINR).toBe(p.prices.monthly.regular);
       expect(l.launchINR).toBe(p.prices.monthly.launch);
-      expect(l.launchPlanId).toMatch(/^plan_/);
-      expect(l.regularPlanId).toMatch(/^plan_/);
-      // Trial plans have a separate launch-month plan; Pro bills one monthly plan at the launch price.
-      if ((l.trialDays ?? 0) > 0) expect(l.launchPlanId).not.toBe(l.regularPlanId);
+      if (l.launchPlanId) expect(l.launchPlanId).toMatch(/^plan_/);
+      if (l.regularPlanId) expect(l.regularPlanId).toMatch(/^plan_/);
+      // Trial plans with configured subscription IDs have a separate launch-month plan.
+      if ((l.trialDays ?? 0) > 0 && l.launchPlanId && l.regularPlanId) expect(l.launchPlanId).not.toBe(l.regularPlanId);
     }
   });
-  it("₹1 for 7 days on Starter and Trader; no trial on Pro; the launch month is billed once", () => {
+  it("₹1 for 7 days on Essential and Plus; no trial on Ultimate; Plus subscription live while Essential/Ultimate await Razorpay plan IDs", () => {
     expect(LAUNCH.upfront.amountPaise).toBe(100);
     expect([LAUNCH.plans.starter, LAUNCH.plans.trader, LAUNCH.plans.pro].map((p) => trialDaysOf(p))).toEqual([7, 7, 0]);
     expect(hasTrial(LAUNCH.plans.pro)).toBe(false);
     expect(LAUNCH.totalCount).toBe(1);
-    expect(launchAvailability()).toEqual({ starter: true, trader: true, pro: true });
+    expect(launchAvailability()).toEqual({ starter: false, trader: true, pro: false });
   });
 });
 
 describe("resolveLaunchRequest", () => {
-  it("accepts each tier", () => {
-    for (const t of ["starter", "trader", "pro"]) expect(resolveLaunchRequest({ tier: t, keyId: "rzp_test_x" }).ok).toBe(true);
+  it("accepts configured tiers and reports 503 for tiers awaiting Razorpay plan IDs", () => {
+    expect(resolveLaunchRequest({ tier: "trader", keyId: "rzp_test_x" }).ok).toBe(true);
+    expect(resolveLaunchRequest({ tier: "starter", keyId: "rzp_test_x" })).toMatchObject({ ok: false, status: 503 });
   });
   it("rejects an unknown tier", () => {
     expect(resolveLaunchRequest({ tier: "gold" })).toMatchObject({ ok: false, status: 400 });
@@ -64,14 +65,14 @@ describe("buildSubscriptionParams (launch)", () => {
     expect(p).not.toHaveProperty("offer_id");
     expect(p.notes).toMatchObject({ uid: "u1", tier: "trader", kind: "launch" });
   });
-  it("Pro: ₹8,999 every month from today — no trial, no upfront ₹1", () => {
+  it("Ultimate: ₹4,999 every month from today — no trial, no upfront ₹1", () => {
     const pro = buildSubscriptionParams({ tier: "pro", uid: "u1", plan: LAUNCH.plans.pro, now: Date.UTC(2026, 11, 5) });
     expect(pro.plan_id).toBe(LAUNCH.plans.pro.launchPlanId);
     expect(pro.start_at).toBeUndefined();
     expect(pro.addons).toBeUndefined();
     expect(pro.total_count).toBe(LAUNCH.renewTotalCount);
     expect(pro.notes).toMatchObject({ tier: "pro", offer: "launch-monthly" });
-    expect(LAUNCH.plans.pro.launchINR).toBe(8999);
+    expect(LAUNCH.plans.pro.launchINR).toBe(4999);
   });
 });
 
@@ -111,10 +112,10 @@ describe("verifySubscriptionSignature", () => {
 
 describe("launchSchedule", () => {
   it("states the full schedule, including the one-tap renewal", () => {
-    expect(launchSchedule(LAUNCH.plans.pro).text).toBe("₹8,999 / month. Cancel anytime.");
-    expect(launchSchedule(LAUNCH.plans.pro)).toMatchObject({ trialDays: 0, thenMonthly: 8999, wasMonthly: 19999 });
+    expect(launchSchedule(LAUNCH.plans.pro).text).toBe("₹4,999 / month. Cancel anytime.");
+    expect(launchSchedule(LAUNCH.plans.pro)).toMatchObject({ trialDays: 0, thenMonthly: 4999, wasMonthly: 14999 });
     expect(launchSchedule(LAUNCH.plans.starter).text).toBe(
-      "₹1 today for 7 days, then ₹999 for your first month. To continue after that, approve ₹2,999/month in one tap. Cancel anytime.",
+      "₹1 today for 7 days, then ₹499 for your first month. To continue after that, approve ₹999/month in one tap. Cancel anytime.",
     );
   });
 });

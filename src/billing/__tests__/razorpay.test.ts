@@ -73,11 +73,11 @@ describe("server-side catalog, quotes, and paid fulfillment", () => {
 
   it("computes launch price for first paid period and regular price afterwards", () => {
     const first = quoteProduct({ productId: "trader", billingPeriod: "monthly", launchUsed: { app: false, course: false }, now: T0 });
-    expect(first.price).toBe(3999);
+    expect(first.price).toBe(999);
     expect(first.launchApplied).toBe(true);
 
     const next = quoteProduct({ productId: "trader", billingPeriod: "monthly", launchUsed: { app: true, course: false }, now: T0 });
-    expect(next.price).toBe(7999);
+    expect(next.price).toBe(2999);
     expect(next.launchApplied).toBe(false);
   });
 
@@ -97,7 +97,7 @@ describe("server-side catalog, quotes, and paid fulfillment", () => {
     });
     const check = validateCheckoutRequest({ productId: "starter", billingPeriod: "monthly", currentState: previewState, now: T0 });
     expect(check.ok).toBe(true);
-    expect(check.quote?.price).toBe(999);
+    expect(check.quote?.price).toBe(499);
   });
 
   it("fulfills bundle payment with proportional INR shares summing to expectedAmountINR", () => {
@@ -108,7 +108,7 @@ describe("server-side catalog, quotes, and paid fulfillment", () => {
         productId: "bundle",
         billingPeriod: null,
         expectedAmountINR: 1499,
-        regularPriceINR: 9998,
+        regularPriceINR: 4998,
         campaignId: "founders-launch",
       },
       paymentId: "pay_bundle_1",

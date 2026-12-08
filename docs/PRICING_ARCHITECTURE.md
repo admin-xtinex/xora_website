@@ -25,11 +25,11 @@ Real billing can replace the activation step later without rewriting the UI (see
 
 | Product | Weekly regular / launch | Monthly regular / launch |
 |---|---|---|
-| XORA Starter | ₹599 / ₹59 | ₹1,999 / ₹199 |
-| XORA Trader (Recommended) | ₹2,399 / ₹239 | ₹7,999 / ₹799 |
-| XORA Pro | ₹4,799 / ₹479 | ₹15,999 / ₹1,599 |
+| XORA Essential (`starter`) | ₹299 / ₹1 | ₹999 / ₹499 |
+| XORA Plus (`trader`, Recommended) | ₹899 / ₹1 | ₹2,999 / ₹999 |
+| XORA Ultimate (`pro`, Limited Seats) | ₹4,499 / ₹1,499 | ₹14,999 / ₹4,999 |
 | Complete Futures Edge course | one-time ₹1,999 / ₹999 | |
-| Complete Starter Pack (course + 1 month Trader) | one-time ₹9,998 / ₹1,499 | |
+| Complete Starter Pack (course + 1 month Plus) | one-time ₹4,998 / ₹1,499 | |
 | Free Introduction (V00, T01, T02, glossary) | ₹0 | |
 
 Founders launch prices are 90% off the first period of every app plan (owner, 5 Dec 2026).
@@ -115,8 +115,8 @@ not content protection. See `FUTURE_PAYMENT_INTEGRATION.md`.
 
 ## Admin
 
-`/admin` keeps the learner analytics and adds: preview activations, active and expired plans, Starter / Trader /
-Pro, weekly vs monthly, course and bundle activations, Founders offer use, a per-learner subscription table,
+`/admin` keeps the learner analytics and adds: preview activations, active and expired plans, Essential / Plus /
+Ultimate, weekly vs monthly, course and bundle activations, Founders offer use, a per-learner subscription table,
 recent subscription events and a subscriptions CSV. **Actual revenue = ₹0** (only `isRealPurchase` records with a
 verified payment would count). "Potential value at displayed prices" is labelled as not revenue.
 

@@ -19,9 +19,9 @@ const CONFIG = {
   mode: "test",
   available: { starter: true, trader: true, pro: true },
   plans: {
-    starter: { name: "XORA Starter", today: 1, trialDays: 7, firstMonth: 999, thenMonthly: 2999, text: "" },
-    trader: { name: "XORA Trader", today: 1, trialDays: 7, firstMonth: 3999, thenMonthly: 7999, text: "" },
-    pro: { name: "XORA Pro", today: 8999, trialDays: 0, firstMonth: 8999, thenMonthly: 8999, text: "" },
+    starter: { name: "XORA Essential", today: 1, trialDays: 7, firstMonth: 499, thenMonthly: 999, text: "" },
+    trader: { name: "XORA Plus", today: 1, trialDays: 7, firstMonth: 999, thenMonthly: 2999, text: "" },
+    pro: { name: "XORA Ultimate", today: 4999, trialDays: 0, firstMonth: 4999, thenMonthly: 4999, text: "" },
   },
 };
 
@@ -43,7 +43,7 @@ beforeEach(() => {
       if (u.endsWith("/api/launch/mine")) return new Response(JSON.stringify({ items: [] }), { status: 200 });
       if (u.endsWith("/api/launch/create-subscription")) {
         created.push(JSON.parse(String(init?.body)));
-        return new Response(JSON.stringify({ subscription_id: "sub_1", key_id: "rzp_test_x", product_name: "XORA Trader" }), { status: 200 });
+        return new Response(JSON.stringify({ subscription_id: "sub_1", key_id: "rzp_test_x", product_name: "XORA Plus" }), { status: 200 });
       }
       return new Response("{}", { status: 404 });
     }),

@@ -9,8 +9,8 @@ import { bundleQuote, campaignActive, campaignRemainingMs, courseQuote, getPlan,
 import type { ActivationRequest, BillingPeriod, FeatureRow, Quote } from "./types";
 import "./pricing.css";
 
-/** Weekly billing is hidden while the monthly launch offer runs (owner, 5 Dec 2026). */
-const SHOW_WEEKLY = false;
+/** Show Weekly / Monthly toggle so Essential & Plus ₹1 7-day plans and Ultimate options are selectable. */
+const SHOW_WEEKLY = true;
 
 const STATUS_NOTE: Record<FeatureRow["status"], string> = {
   available: "",
@@ -89,7 +89,7 @@ export function PricingPage() {
             <Sparkles size={18} aria-hidden />
             <div>
               <b>LAUNCH &amp; WELCOME OFFER</b>
-              <span>Try XORA Starter or XORA Trader for ₹1 for 7 days. Then your first month at the launch price.</span>
+              <span>Try XORA Essential (Weekly) or XORA Plus for ₹1 for 7 days, then launch pricing on your first month.</span>
             </div>
           </div>
         ) : null}
@@ -126,7 +126,9 @@ export function PricingPage() {
             const mp = card?.kind === "monthly" ? card : null;
             return (
               <article key={plan.planId} className={`pr-card${plan.recommended ? " is-rec" : ""}`} aria-labelledby={`plan-${plan.planId}`}>
-                {plan.recommended ? <span className="pr-badge">Recommended</span> : null}
+                {plan.badge || (plan.recommended ? "Recommended" : null) ? (
+                  <span className={`pr-badge${plan.planId === "pro" ? " pr-badge-limited" : ""}`}>{plan.badge ?? "Recommended"}</span>
+                ) : null}
                 <h3 id={`plan-${plan.planId}`}>{plan.planName}</h3>
                 <p className="pr-tag">{plan.tagline}</p>
                 {lp ? (
@@ -154,6 +156,7 @@ export function PricingPage() {
                   <Price q={q} period={period} />
                 )}
                 {!lp && !mp && q.launchApplied ? <p className="pr-note">{FOUNDERS_CAMPAIGN.label} for your first {periodLabel(period)}; then {inr(q.regular)} / {periodLabel(period)}.</p> : null}
+                {plan.allocationNote ? <p className="pr-note pr-allocation">{plan.allocationNote}</p> : null}
                 <ul className="pr-feats">
                   {PLAN_FEATURES.map((f) => {
                     const v = f.values[plan.planId];
@@ -193,7 +196,7 @@ export function PricingPage() {
           })}
         </div>
         <p className="pr-fine">
-          Starter runs in demo only; Trader sends signals you confirm yourself; only Pro trades automatically through the Binance API, and only once the XORA app supports and authorises it. Activating a plan never starts a live trade.
+          All plans include full Demo trading across Beginner, Pro and Advanced modes. XORA Essential focuses on signal analysis; XORA Plus adds direct 1-device Binance integration; only XORA Ultimate runs 24/7 live auto-trading on dedicated resources (limited seats). Activating a plan never starts a live trade.
         </p>
       </section>
 
@@ -230,15 +233,15 @@ export function PricingPage() {
             <h2 id="pr-bundle">{BUNDLE_PRODUCT.name}</h2>
             <ul className="pr-feats">
               <li><Check size={16} aria-hidden /><span>Complete XORA Futures Edge course</span></li>
-              <li><Check size={16} aria-hidden /><span>One month of XORA Trader</span></li>
-              <li><Check size={16} aria-hidden /><span>Trader: AI trade signals with 1-click manual confirmation <small>Rolling out in the XORA app</small></span></li>
-              <li><Check size={16} aria-hidden /><span>Guided demo trading and learning features</span></li>
+              <li><Check size={16} aria-hidden /><span>One month of XORA Plus</span></li>
+              <li><Check size={16} aria-hidden /><span>Plus: direct 1-device Binance integration &amp; active trade protection <small>Rolling out in the XORA app</small></span></li>
+              <li><Check size={16} aria-hidden /><span>Full Demo trading (Beginner, Pro &amp; Advanced modes)</span></li>
             </ul>
           </div>
           <div className="pr-bundle-buy">
             <Price q={bundleQ} />
             <p className="pr-note">
-              Course regular {inr(COURSE_PRODUCT.regular)} + Trader monthly regular {inr(getPlan("trader").prices.monthly.regular)} = {inr(BUNDLE_PRODUCT.regular)}.
+              Course regular {inr(COURSE_PRODUCT.regular)} + Plus monthly regular {inr(getPlan("trader").prices.monthly.regular)} = {inr(BUNDLE_PRODUCT.regular)}.
             </p>
             {cta("bundle", { productId: "bundle" }, "Buy the Starter Pack")}
           </div>
@@ -306,7 +309,9 @@ export function PricingPage() {
 
 const FAQ: [string, string][] = [
   ["How long does a plan last?", "Weekly plans give 7 days of access and monthly plans 30 days, starting when you activate. Nothing renews by itself: when a period ends you can renew it from My Subscription."],
-  ["Which plans include auto-trading?", "Only Pro. Starter is a standalone app with simulated, guided demo trading and no Binance connection. Trader syncs with Binance read-only and sends AI trade signals that you confirm yourself with one click; it never places orders on its own. Pro runs full Binance API auto-trading with automated stop-loss, take-profit, trailing exit and an emergency kill-switch. Live trading turns on only when the XORA app supports and authorises it, and activating a plan here never starts a trade."],
+  ["Which plans include auto-trading?", "Live 24/7 Binance auto-trading is exclusive to XORA Ultimate. XORA Essential focuses on AI signals and market analysis so you can execute trades manually on Binance. XORA Plus connects directly to Binance on one device for 1-click manual trading, auto-import of manual Binance positions, and active protection—without live auto-trading. Full Demo trading (Beginner, Pro and Advanced modes) works on every tier. Activating a plan here never starts a live trade."],
+  ["Why is XORA Ultimate priced at ₹14,999/month with limited seats?", "Unlike shared signal tools, XORA Ultimate allocates dedicated low-latency compute and execution resources for each trader's 24/7 Binance Futures live auto-trading pipeline—with unthrottled engine concurrency optimized for Net PnL. Seats are strictly limited to protect execution speed and reliability."],
+  ["How does the ₹1 seven-day offer work?", "Under the Founders Launch Offer, new subscribers can try XORA Plus or XORA Essential (weekly) for 7 days at ₹1 (first period only). Later periods use the regular price."],
   ["What is Preview Mode?", "XORA is in its launch preview. Buy Now activates the plan, course or bundle immediately without any payment: no card, UPI or bank details are asked for and nothing is charged. Your activation is recorded as a preview, not as a purchase."],
   ["How long can I use the course?", "The complete Futures Edge course stays unlocked on your account during the preview, with no automatic expiry. The free introduction (welcome video and the first two lessons) is open to every signed-in learner. Your progress is kept whatever plan you choose."],
   ["Can I upgrade or downgrade?", "Yes. An upgrade (a higher plan, or weekly to monthly) starts straight away with a fresh period. A downgrade (a lower plan, or monthly to weekly) is scheduled for the end of your current period, so you keep what you have until then. Cancelling stops the next period; you keep access until the current one ends."],

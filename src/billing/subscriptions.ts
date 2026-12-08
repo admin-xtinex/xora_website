@@ -241,7 +241,7 @@ function activateBundle(s: EntitlementState, ctx: Ctx): Change {
   records.push(p);
   if (s.app) updates.push({ subscriptionId: s.app.subscriptionId, status: live ? "superseded" : "expired" });
   return {
-    outcome: "bundle_activated", message: "The Complete Starter Pack is active: the full course and one month of XORA Trader.",
+    outcome: "bundle_activated", message: "The Complete Starter Pack is active: the full course and one month of XORA Plus.",
     state: { ...s, course, app: toApp(p, true), launchUsed: { app: true, course: true }, version: s.version + 1 },
     records, updates, events: [{ type: "bundle_activated", product: "bundle", detail: `shown ${q.price} INR` }],
   };

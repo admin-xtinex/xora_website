@@ -92,7 +92,7 @@ export function AccountPage() {
           {!app || st === "superseded" ? (
             <>
               <p className="acc-who">
-                You are on a free account. Choose Starter, Trader or Pro on the pricing page{BILLING_MODE === "paymentless_preview" ? " to activate a plan in Preview Mode" : ""}.
+                You are on a free account. Choose Essential, Plus or Ultimate on the pricing page{BILLING_MODE === "paymentless_preview" ? " to activate a plan in Preview Mode" : ""}.
               </p>
               <div className="acc-actions">
                 <a className="pr-buy" href="/pricing" onClick={linkClick("/pricing")}>View pricing</a>
@@ -108,7 +108,7 @@ export function AccountPage() {
                 <div><dt>Regular price</dt><dd>{inr(app.regularPriceINR)} / {periodLabel(app.billingPeriod)}</dd></div>
                 <div><dt>Offer price shown</dt><dd>{inr(app.displayedOfferPriceINR)}{app.viaBundle ? " (in Starter Pack)" : ""}</dd></div>
                 <div><dt>Amount paid</dt><dd>{app.isRealPurchase ? inr(app.amountCollected) : `${inr(0)} · Preview`}</dd></div>
-                <div><dt>Concurrent auto-trades (proposed)</dt><dd>{String(PLAN_FEATURES.find((f) => f.id === "concurrent")?.values[app.planId] ?? "")}</dd></div>
+                <div><dt>Live auto-trade capacity</dt><dd>{String(PLAN_FEATURES.find((f) => f.id === "concurrent")?.values[app.planId] ?? "")}</dd></div>
               </dl>
               {app.scheduledChange ? (
                 <p className="acc-msg">

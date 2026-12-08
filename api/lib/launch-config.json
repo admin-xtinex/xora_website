@@ -9,28 +9,28 @@
   "totalCount": 1,
   "plans": {
     "starter": {
-      "name": "XORA Starter",
+      "name": "XORA Essential",
+      "trialDays": 7,
+      "launchPlanId": "",
+      "regularPlanId": "",
+      "launchINR": 499,
+      "regularINR": 999
+    },
+    "trader": {
+      "name": "XORA Plus",
       "trialDays": 7,
       "launchPlanId": "plan_U8IvuABgLcth78",
       "regularPlanId": "plan_U8Ix45jUr9eNjA",
       "launchINR": 999,
       "regularINR": 2999
     },
-    "trader": {
-      "name": "XORA Trader",
-      "trialDays": 7,
-      "launchPlanId": "plan_U8IwICEoR20O8x",
-      "regularPlanId": "plan_U8GwJWZWwmpzEa",
-      "launchINR": 3999,
-      "regularINR": 7999
-    },
     "pro": {
-      "name": "XORA Pro",
+      "name": "XORA Ultimate",
       "trialDays": 0,
-      "launchPlanId": "plan_U8NTQa9BDb24hZ",
-      "regularPlanId": "plan_U8NTQa9BDb24hZ",
-      "launchINR": 8999,
-      "regularINR": 19999
+      "launchPlanId": "",
+      "regularPlanId": "",
+      "launchINR": 4999,
+      "regularINR": 14999
     }
   },
   "renewTotalCount": 60

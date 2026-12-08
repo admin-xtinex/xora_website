@@ -21,6 +21,8 @@ export type PlanProduct = {
   enabled: boolean;
   campaignId: string;
   recommended?: boolean;
+  badge?: string;
+  allocationNote?: string;
 };
 
 export type OneTimeProduct = {

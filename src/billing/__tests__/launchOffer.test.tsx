@@ -15,9 +15,9 @@ const CONFIG = {
   mode: "test",
   available: { starter: true, trader: true, pro: true },
   plans: {
-    starter: { name: "XORA Starter", today: 1, trialDays: 7, firstMonth: 999, thenMonthly: 2999, text: "" },
-    trader: { name: "XORA Trader", today: 1, trialDays: 7, firstMonth: 3999, thenMonthly: 7999, text: "" },
-    pro: { name: "XORA Pro", today: 8999, trialDays: 0, firstMonth: 8999, thenMonthly: 8999, wasMonthly: 19999, text: "" },
+    starter: { name: "XORA Essential", today: 1, trialDays: 7, firstMonth: 499, thenMonthly: 999, text: "" },
+    trader: { name: "XORA Plus", today: 1, trialDays: 7, firstMonth: 999, thenMonthly: 2999, text: "" },
+    pro: { name: "XORA Ultimate", today: 4999, trialDays: 0, firstMonth: 4999, thenMonthly: 4999, wasMonthly: 14999, text: "" },
   },
 };
 
@@ -45,11 +45,11 @@ describe("launch offer on the pricing page", () => {
     vi.unstubAllGlobals();
   });
 
-  it("₹1 for 7 days on Starter and Trader; Pro shows only ₹8,999 / month", async () => {
+  it("₹1 for 7 days on Essential and Plus; Ultimate shows only ₹4,999 / month", async () => {
     renderPricing();
     expect(await screen.findAllByRole("button", { name: "Start for ₹1" })).toHaveLength(2);
-    expect(screen.getByText(/Try XORA Starter or XORA Trader for ₹1 for 7 days/)).toBeTruthy();
-    for (const [name, first, regular] of [["XORA Starter", "₹999", "₹2,999"], ["XORA Trader", "₹3,999", "₹7,999"]]) {
+    expect(screen.getByText(/Try XORA Essential \(Weekly\) or XORA Plus for ₹1 for 7 days/)).toBeTruthy();
+    for (const [name, first, regular] of [["XORA Essential", "₹499", "₹999"], ["XORA Plus", "₹999", "₹2,999"]]) {
       const card = screen.getByRole("heading", { name }).closest("article") as HTMLElement;
       expect(within(card).getByText("for 7 days")).toBeTruthy();
       const d = launchDates(7);
@@ -58,11 +58,11 @@ describe("launch offer on the pricing page", () => {
       expect(within(card).getByText(/for your first month/).textContent).toContain(first);
       expect(within(card).getByText(/once you confirm/).textContent).toContain(regular);
     }
-    const pro = screen.getByRole("heading", { name: "XORA Pro" }).closest("article") as HTMLElement;
-    expect(within(pro).getByText("₹8,999")).toBeTruthy();
-    expect(within(pro).getByText("₹19,999")).toBeTruthy();
+    const pro = screen.getByRole("heading", { name: "XORA Ultimate" }).closest("article") as HTMLElement;
+    expect(within(pro).getByText("₹4,999")).toBeTruthy();
+    expect(within(pro).getByText("₹14,999")).toBeTruthy();
     expect(within(pro).getByRole("button", { name: "Subscribe" })).toBeTruthy();
-    // Nothing else about Pro's price: no trial, no first-month note, no ₹1.
+    // Nothing else about Ultimate's price: no trial, no first-month note, no ₹1.
     expect(within(pro).queryByText(/for 3 days|₹1\b|first month|Founders/)).toBeNull();
   });
 

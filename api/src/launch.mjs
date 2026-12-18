@@ -5,6 +5,7 @@
 //   GET  /api/launch/config                            what is on offer (no secrets)
 // Registered from src/index.mjs. Records live in Firestore "launchSubscriptions" until the shared Cosmos DB (Phase 2).
 import { app } from "@azure/functions";
+import { logFail } from "../lib/log.mjs";
 import Razorpay from "razorpay";
 import { getDb, verifyRequestUser } from "../lib/firebase.mjs";
 import { normalizeState } from "../lib/entitlements.mjs";
@@ -121,7 +122,7 @@ app.http("launch-create-subscription", {
   methods: ["POST"],
   authLevel: "anonymous",
   route: "launch/create-subscription",
-  handler: async (request) => {
+  handler: async (request, context) => {
     try {
       const user = await verifyRequestUser(request);
       if (!user) return json(401, { message: "Sign in to continue." });
@@ -173,6 +174,7 @@ app.http("launch-create-subscription", {
         prefill: { name: user.name, email: user.email },
       });
     } catch (err) {
+      logFail(context, "launch-create-subscription", err);
       return json(500, { message: err instanceof Error ? err.message : "Could not start the launch offer." });
     }
   },
@@ -182,7 +184,7 @@ app.http("launch-verify", {
   methods: ["POST"],
   authLevel: "anonymous",
   route: "launch/verify",
-  handler: async (request) => {
+  handler: async (request, context) => {
     try {
       const user = await verifyRequestUser(request);
       if (!user) return json(401, { message: "Sign in to continue." });
@@ -206,6 +208,7 @@ app.http("launch-verify", {
       }
       return json(200, { ok: true, kind: snap.data().kind, status: sub.status, chargeAt: (sub.charge_at || 0) * 1000 || null });
     } catch (err) {
+      logFail(context, "launch-verify", err);
       return json(500, { message: err instanceof Error ? err.message : "Could not confirm the payment." });
     }
   },
@@ -215,7 +218,7 @@ app.http("launch-renew", {
   methods: ["POST"],
   authLevel: "anonymous",
   route: "launch/renew",
-  handler: async (request) => {
+  handler: async (request, context) => {
     try {
       const user = await verifyRequestUser(request);
       if (!user) return json(401, { message: "Sign in to continue." });
@@ -274,6 +277,7 @@ app.http("launch-renew", {
         priceINR: pick.plan.regularINR,
       });
     } catch (err) {
+      logFail(context, "launch-renew", err);
       return json(500, { message: err instanceof Error ? err.message : "Could not set up the renewal." });
     }
   },
@@ -283,7 +287,7 @@ app.http("launch-mine", {
   methods: ["GET"],
   authLevel: "anonymous",
   route: "launch/mine",
-  handler: async (request) => {
+  handler: async (request, context) => {
     try {
       const user = await verifyRequestUser(request);
       if (!user) return json(401, { message: "Sign in to continue." });
@@ -336,6 +340,7 @@ app.http("launch-mine", {
         .sort((a, b) => b.createdAt - a.createdAt);
       return json(200, { items });
     } catch (err) {
+      logFail(context, "launch-mine", err);
       return json(500, { message: err instanceof Error ? err.message : "Could not load your launch offer." });
     }
   },

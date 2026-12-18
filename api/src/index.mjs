@@ -1,4 +1,5 @@
 import { app } from "@azure/functions";
+import { logFail } from "../lib/log.mjs";
 import { getDb, verifyRequestUser } from "../lib/firebase.mjs";
 import { createRazorpayOrder, verifyCheckoutSignature, verifyWebhookSignature } from "../lib/razorpay.mjs";
 import { fulfillPaidOrder, normalizeState, runSubscriptionAction, validateCheckoutRequest } from "../lib/entitlements.mjs";
@@ -27,7 +28,7 @@ app.http("create-order", {
   methods: ["POST"],
   authLevel: "anonymous",
   route: "create-order",
-  handler: async (request) => {
+  handler: async (request, context) => {
     try {
       const user = await verifyRequestUser(request);
       if (!user) return json(401, { message: "Sign in to continue." });
@@ -84,6 +85,7 @@ app.http("create-order", {
         prefill: { name: user.name, email: user.email },
       });
     } catch (err) {
+      logFail(context, "create-order", err);
       const status = typeof err?.status === "number" ? err.status : 500;
       return json(status, { message: err instanceof Error ? err.message : "Could not create payment order." });
     }
@@ -94,7 +96,7 @@ app.http("verify-payment", {
   methods: ["POST"],
   authLevel: "anonymous",
   route: "verify-payment",
-  handler: async (request) => {
+  handler: async (request, context) => {
     try {
       const user = await verifyRequestUser(request);
       if (!user) return json(401, { message: "Sign in to continue." });
@@ -109,13 +111,16 @@ app.http("verify-payment", {
 
       const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
       if (!verifyCheckoutSignature({ orderId, paymentId, signature, secret: keySecret })) {
+        logFail(context, "verify-payment", Object.assign(new Error("Checkout signature mismatch"), { status: 400 }), { orderId });
         return json(400, { message: "Payment signature verification failed." });
       }
 
       const db = getDb();
       const res = await fulfillPaidOrder({ db, orderId, paymentId, expectedUid: user.uid });
+      context.log(`[xora-api] verify-payment ok ${JSON.stringify({ orderId, outcome: res.outcome, alreadyFulfilled: !!res.alreadyFulfilled })}`);
       return json(200, { ok: true, ...res });
     } catch (err) {
+      logFail(context, "verify-payment", err);
       const status = typeof err?.status === "number" ? err.status : 500;
       return json(status, { message: err instanceof Error ? err.message : "Payment verification failed." });
     }
@@ -126,12 +131,13 @@ app.http("payments-webhook", {
   methods: ["POST"],
   authLevel: "anonymous",
   route: "payments/webhook",
-  handler: async (request) => {
+  handler: async (request, context) => {
     try {
       const rawBody = await request.text();
       const signature = request.headers.get("x-razorpay-signature") || "";
       const secret = (process.env.RAZORPAY_WEBHOOK_SECRET || "").trim();
       if (!verifyWebhookSignature({ rawBody, signature, secret })) {
+        logFail(context, "payments-webhook", Object.assign(new Error("Webhook signature mismatch"), { status: 400 }), { secretSet: !!secret });
         return json(400, { message: "Invalid webhook signature." });
       }
 
@@ -142,6 +148,7 @@ app.http("payments-webhook", {
       const orderId = paymentEntity?.order_id || orderEntity?.id;
       const paymentId = paymentEntity?.id;
       const amountPaise = paymentEntity?.amount ?? orderEntity?.amount_paid ?? orderEntity?.amount;
+      context.log(`[xora-api] payments-webhook received ${JSON.stringify({ event, orderId: orderId || null, paymentId: paymentId || null })}`);
 
       if (typeof event === "string" && event.startsWith("subscription.")) {
         await handleLaunchWebhook(getDb(), payload);
@@ -169,6 +176,7 @@ app.http("payments-webhook", {
 
       return json(200, { received: true });
     } catch (err) {
+      logFail(context, "payments-webhook", err);
       return json(500, { message: err instanceof Error ? err.message : "Webhook processing failed." });
     }
   },
@@ -178,7 +186,7 @@ app.http("subscription-action", {
   methods: ["POST"],
   authLevel: "anonymous",
   route: "subscription/action",
-  handler: async (request) => {
+  handler: async (request, context) => {
     try {
       const user = await verifyRequestUser(request);
       if (!user) return json(401, { message: "Sign in to continue." });
@@ -198,6 +206,7 @@ app.http("subscription-action", {
       if (!res.ok) return json(res.status || 400, { outcome: res.outcome, message: res.message });
       return json(200, res);
     } catch (err) {
+      logFail(context, "subscription-action", err);
       return json(500, { message: err instanceof Error ? err.message : "Could not update subscription." });
     }
   },
